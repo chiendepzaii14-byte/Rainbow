@@ -3,50 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
+  <meta name="theme-color" content="#0b1020">
   <meta name="description" content="RAINBOW AI – được phát triển bởi Võ Minh Chiến & Gemini.">
   <title>RAINBOW AI 🌈</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root { color-scheme: dark; --bg:#0b1020; --panel:#111a2e; --muted:#9aa8c2; --line:#26334d; --text:#edf2ff; --purple:#a78bfa; }
-    * { box-sizing:border-box }
+    * { box-sizing:border-box; scroll-behavior:smooth }
     body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 15% 0%,#25204a 0,transparent 38%),radial-gradient(ellipse at 100% 20%,#123c52 0,transparent 34%),var(--bg); color:var(--text); font-family:"Be Vietnam Pro",system-ui,sans-serif; }
-    .app { max-width:980px; margin:auto; min-height:100vh; display:flex; flex-direction:column; padding:22px 18px 18px; }
-    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 4px 20px; border-bottom:1px solid #ffffff16; }
+    .app { max-width:980px; margin:auto; min-height:100vh; display:flex; flex-direction:column; padding:18px 18px 14px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 4px 16px; border-bottom:1px solid #ffffff16; }
     .brand { display:flex; align-items:center; gap:12px; }
-    .logo { width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:25px;background:linear-gradient(135deg,#fb7185,#fbbf24,#34d399,#60a5fa,#a78bfa);box-shadow:0 8px 30px #8b5cf644; }
-    h1 { margin:0;font-size:22px;letter-spacing:1px } .tagline { color:var(--muted);font-size:11px;margin-top:3px;letter-spacing:.7px }
-    .status { font-size:12px;color:#86efac;border:1px solid #86efac44;background:#86efac12;padding:7px 11px;border-radius:999px;white-space:nowrap }
+    .logo { width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#fb7185,#fbbf24,#34d399,#60a5fa,#a78bfa);box-shadow:0 8px 26px #8b5cf644;transition:transform .25s ease }
+    .logo:hover { transform:rotate(8deg) scale(1.05) }
+    h1 { margin:0;font-size:21px;letter-spacing:.8px } .tagline { color:var(--muted);font-size:11px;margin-top:2px;letter-spacing:.6px }
+    .status { display:flex;align-items:center;gap:6px;font-size:12px;color:#86efac;border:1px solid #86efac44;background:#86efac12;padding:6px 11px;border-radius:999px;white-space:nowrap }
+    .dot { width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 2s infinite }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.85)} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
     main { flex:1; display:flex; flex-direction:column; width:100%; max-width:820px; margin:0 auto; }
-    .welcome { text-align:center;padding:44px 12px 25px; }
-    .rainbow { font-size:43px;filter:drop-shadow(0 5px 18px #a78bfa55) }
-    .welcome h2 { margin:8px 0;font-size:clamp(24px,5vw,34px) }
+    .welcome { text-align:center;padding:38px 12px 22px;animation:fadeUp .35s ease }
+    .rainbow { font-size:44px;filter:drop-shadow(0 5px 18px #a78bfa55) }
+    .welcome h2 { margin:8px 0;font-size:clamp(23px,5vw,33px) }
     .welcome p { color:var(--muted);margin:0 auto;max-width:570px;line-height:1.7;font-size:14px }
-    .chips { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 22px }
-    .chip { text-align:left;border:1px solid var(--line);background:#ffffff08;color:var(--text);padding:15px;border-radius:16px;cursor:pointer;font:inherit;transition:.2s }
-    .chip:hover { transform:translateY(-2px);border-color:#a78bfa99;background:#a78bfa12 }
-    .chip b { display:block;margin:0 0 5px;font-size:14px }.chip span { color:var(--muted);font-size:12px;line-height:1.5 }
-    #chat { display:flex;flex-direction:column;gap:16px;padding:8px 0 20px; }
-    .msg { display:flex;gap:10px;align-items:flex-start;max-width:100%; }
+    .chips { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 22px;animation:fadeUp .45s ease }
+    .chip { text-align:left;border:1px solid var(--line);background:#ffffff08;color:var(--text);padding:14px 16px;border-radius:16px;cursor:pointer;font:inherit;transition:all .2s cubic-bezier(.22,1,.36,1) }
+    .chip:hover { transform:translateY(-3px);border-color:#a78bfa99;background:#a78bfa16;box-shadow:0 10px 24px #0004 }
+    .chip:active { transform:translateY(0) }
+    .chip b { display:block;margin:0 0 4px;font-size:14px }.chip span { color:var(--muted);font-size:12px;line-height:1.5 }
+    #chat { display:flex;flex-direction:column;gap:16px;padding:10px 0 22px; }
+    .msg { display:flex;gap:10px;align-items:flex-start;max-width:100%;animation:fadeUp .25s ease }
     .msg.user { flex-direction:row-reverse }
     .avatar { flex:0 0 34px;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:#a78bfa22;border:1px solid #a78bfa44 }
     .user .avatar { background:#38bdf822;border-color:#38bdf844 }
-    .bubble { max-width:min(760px,calc(100% - 45px));padding:12px 15px;border:1px solid var(--line);background:#111a2e;border-radius:4px 16px 16px 16px;line-height:1.7;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere }
+    .bubble-wrap { display:flex;flex-direction:column;max-width:min(760px,calc(100% - 45px));gap:4px }
+    .user .bubble-wrap { align-items:flex-end }
+    .bubble { padding:12px 16px;border:1px solid var(--line);background:#111a2e;border-radius:4px 16px 16px 16px;line-height:1.72;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere }
     .user .bubble { background:#24304a;border-radius:16px 4px 16px 16px }
-    .bubble img { display:block;max-width:100%;width:380px;border-radius:12px;margin-top:10px;border:1px solid #ffffff22 }
+    .bubble strong { color:#fff;font-weight:700 }
+    .bubble code { background:#0b1020;padding:2px 6px;border-radius:6px;font-family:monospace;font-size:13px;color:#c4b5fd }
+    .copy-btn { align-self:flex-start;background:none;border:0;color:#8290aa;font-size:11px;cursor:pointer;padding:2px 6px;border-radius:6px;font-family:inherit;transition:.15s }
+    .copy-btn:hover { color:#edf2ff;background:#ffffff10 }
+    .art-btn { display:inline-block;margin-top:10px;padding:9px 14px;border-radius:12px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;text-decoration:none;font-weight:600;font-size:13px;transition:transform .15s }
+    .art-btn:hover { transform:scale(1.02) }
     .typing { color:var(--muted);font-style:italic }
-    .composer-wrap { position:sticky;bottom:0;padding:12px 0 4px;background:linear-gradient(transparent,var(--bg) 22%); }
-    .composer { display:flex;gap:10px;align-items:flex-end;padding:10px;border:1px solid #59627a;border-radius:20px;background:#111a2e;box-shadow:0 12px 40px #0005; }
-    textarea { flex:1;resize:none;max-height:150px;min-height:42px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:14px;padding:10px 7px; }
+    .composer-wrap { position:sticky;bottom:0;padding:12px 0 4px;background:linear-gradient(transparent,var(--bg) 25%); }
+    .composer { display:flex;gap:10px;align-items:flex-end;padding:9px 10px;border:1px solid #475569;border-radius:20px;background:#111a2ef2;backdrop-filter:blur(10px);box-shadow:0 12px 36px #0006;transition:border-color .2s }
+    .composer:focus-within { border-color:#a78bfa }
+    textarea { flex:1;resize:none;max-height:150px;min-height:40px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:14px;padding:9px 7px;line-height:1.5 }
     textarea::placeholder { color:#8290aa }
-    .send { border:0;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#4f8cff);color:white;width:44px;height:44px;font-size:20px;cursor:pointer }
-    .send:disabled { opacity:.5;cursor:not-allowed }
-    .tools { display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;padding:9px 5px }
+    .send { border:0;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#4f8cff);color:white;width:42px;height:42px;font-size:19px;cursor:pointer;transition:transform .15s,opacity .15s }
+    .send:hover:not(:disabled) { transform:scale(1.05) }
+    .send:disabled { opacity:.45;cursor:not-allowed }
+    .tools { display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;padding:8px 5px }
     .clear { background:none;border:0;color:#c4b5fd;cursor:pointer;font:inherit }
-    footer { text-align:center;color:#71809b;font-size:11px;padding:14px 0 4px }
-    @media(max-width:560px){.app{padding:14px 12px}.status{font-size:10px}.welcome{padding:30px 6px 20px}.chips{gap:8px}.chip{padding:12px}.bubble{font-size:13px}}
+    .clear:hover { text-decoration:underline }
+    footer { text-align:center;color:#71809b;font-size:11px;padding:10px 0 4px }
+    @media(max-width:560px){.app{padding:12px 10px}.status{font-size:10px;padding:5px 9px}.welcome{padding:26px 6px 18px}.chips{gap:8px}.chip{padding:12px}.bubble{font-size:13.5px}}
   </style>
 </head>
 <body>
@@ -56,35 +71,36 @@
       <div class="logo">🌈</div>
       <div><h1>RAINBOW AI</h1><div class="tagline">VÕ MINH CHIẾN & GEMINI · YOUR AI</div></div>
     </div>
-    <div class="status">● Sẵn sàng trò chuyện</div>
+    <div class="status"><span class="dot"></span> Sẵn sàng trò chuyện</div>
   </header>
 
   <main>
     <section class="welcome" id="welcome">
       <div class="rainbow">🌈</div>
       <h2>Xin chào! Mình là RAINBOW</h2>
-      <p>Trợ lý AI thông minh được phát triển bởi <b>Võ Minh Chiến & Gemini</b> — sẵn sàng giải đáp kiến thức, phân tích bóng đá và tạo hình ảnh theo yêu cầu của bạn.</p>
+      <p>Trợ lý AI thông minh được phát triển bởi <b>Võ Minh Chiến & Gemini</b> — sẵn sàng giải đáp kiến thức, phân tích bóng đá và hỗ trợ sáng tạo cùng bạn.</p>
     </section>
 
     <section class="chips" id="chips">
       <button class="chip" data-prompt="Hãy phân tích chiến thuật và phong độ của một đội bóng lớn hiện nay."><b>⚽ Bóng đá</b><span>Chiến thuật, cầu thủ, câu lạc bộ và giải đấu</span></button>
-      <button class="chip" data-prompt="Tạo ảnh một cầu thủ bóng đá đang sút bóng dưới bầu trời cầu vồng rực rỡ"><b>🎨 Tạo ảnh AI</b><span>Gõ "Tạo ảnh..." để RAINBOW vẽ hình ngay</span></button>
-      <button class="chip" data-prompt="Giải thích bức tranh chính trị và địa chính trị thế giới hiện nay một cách khách quan."><b>🌍 Chính trị & Lịch sử</b><span>Địa chính trị, ngoại giao và sự kiện thế giới</span></button>
+      <button class="chip" data-prompt="Tạo ảnh một chú voi con dễ thương đang ngủ dưới gốc cây lớn"><b>🎨 Trợ lý Tạo ảnh</b><span>Viết câu lệnh vẽ ảnh & mở studio miễn phí</span></button>
+      <button class="chip" data-prompt="Giải thích bức tranh chính trị và địa chính trị thế giới hiện nay một cách khách quan."><b>🌍 Chính trị & Lịch sử</b><span>Địa chính trị, ngoại giao và quan hệ quốc tế</span></button>
       <button class="chip" data-prompt="Ai đã tạo ra bạn vậy?"><b>✨ Giới thiệu</b><span>Tìm hiểu về Võ Minh Chiến & Gemini</span></button>
     </section>
 
     <section id="chat" aria-live="polite"></section>
     <div class="composer-wrap">
       <form class="composer" id="form">
-        <textarea id="prompt" rows="1" maxlength="8000" placeholder="Nhắn tin hoặc gõ 'Tạo ảnh...' cho RAINBOW..." aria-label="Tin nhắn"></textarea>
+        <textarea id="prompt" rows="1" maxlength="8000" placeholder="Nhắn tin cho RAINBOW..." aria-label="Tin nhắn"></textarea>
         <button class="send" id="send" aria-label="Gửi tin nhắn">➤</button>
       </form>
-      <div class="tools"><span>Enter để gửi · Gõ "Tạo ảnh + mô tả" để vẽ hình</span><button class="clear" id="clear">Xóa cuộc trò chuyện</button></div>
+      <div class="tools"><span>Enter để gửi · Shift + Enter để xuống dòng</span><button class="clear" id="clear">Xóa cuộc trò chuyện</button></div>
     </div>
   </main>
   <footer>RAINBOW AI · Được tạo ra bởi Võ Minh Chiến & Gemini · Hãy kiểm chứng thông tin quan trọng.</footer>
 </div>
 <script>
+  const STORAGE_KEY = "rainbow_ai_history_v1";
   const chat = document.getElementById("chat");
   const form = document.getElementById("form");
   const promptBox = document.getElementById("prompt");
@@ -93,19 +109,81 @@
   const chips = document.getElementById("chips");
   let messages = [];
 
-  function addMessage(role, text, extraClass="") {
+  function formatText(raw) {
+    const escaped = raw
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    return escaped
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  function addMessage(role, text, extraClass = "", withCopy = false) {
     const row = document.createElement("div");
     row.className = `msg ${role} ${extraClass}`;
     const avatar = document.createElement("div");
     avatar.className = "avatar";
     avatar.textContent = role === "user" ? "🙂" : "🌈";
+
+    const wrap = document.createElement("div");
+    wrap.className = "bubble-wrap";
+
     const bubble = document.createElement("div");
     bubble.className = "bubble";
-    bubble.textContent = text;
-    row.append(avatar, bubble);
+    bubble.innerHTML = formatText(text);
+    wrap.append(bubble);
+
+    if (role === "assistant" && withCopy) {
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "copy-btn";
+      copyBtn.textContent = "📋 Sao chép";
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(bubble.innerText);
+        copyBtn.textContent = "✅ Đã chép";
+        setTimeout(() => (copyBtn.textContent = "📋 Sao chép"), 1500);
+      };
+      wrap.append(copyBtn);
+    }
+
+    row.append(avatar, wrap);
     chat.append(row);
-    row.scrollIntoView({behavior:"smooth", block:"end"});
-    return bubble;
+    row.scrollIntoView({ behavior: "smooth", block: "end" });
+    return { bubble, wrap };
+  }
+
+  async function typeEffect(bubble, fullText) {
+    const step = fullText.length > 400 ? 8 : 3;
+    let i = 0;
+    while (i < fullText.length) {
+      i += step;
+      bubble.innerHTML = formatText(fullText.slice(0, i));
+      if (i % 40 === 0) bubble.scrollIntoView({ behavior: "smooth", block: "end" });
+      await new Promise((r) => setTimeout(r, 12));
+    }
+    bubble.innerHTML = formatText(fullText);
+    bubble.scrollIntoView({ behavior: "smooth", block: "end" });
+  }
+
+  function saveHistory() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-30)));
+    } catch (_) {}
+  }
+
+  function loadHistory() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (Array.isArray(saved) && saved.length) {
+        messages = saved;
+        welcome.hidden = true;
+        chips.hidden = true;
+        for (const m of messages) {
+          addMessage(m.role, m.content, "", m.role === "assistant");
+        }
+      }
+    } catch (_) {}
   }
 
   async function sendMessage(text) {
@@ -114,33 +192,51 @@
     welcome.hidden = true;
     chips.hidden = true;
     addMessage("user", clean);
-    messages.push({role:"user", content:clean});
+    messages.push({ role: "user", content: clean });
+    saveHistory();
     promptBox.value = "";
-    promptBox.style.height = "42px";
+    promptBox.style.height = "40px";
     sendBtn.disabled = true;
-    const loading = addMessage("assistant", "RAINBOW đang xử lý một chút...", "typing");
+
+    const { bubble, wrap } = addMessage("assistant", "RAINBOW đang suy nghĩ...", "typing", false);
     try {
       const response = await fetch("/api/chat", {
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({messages})
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Không thể kết nối AI.");
-      loading.textContent = data.reply;
-      if (data.imageUrl) {
-        const img = document.createElement("img");
-        img.src = data.imageUrl;
-        img.alt = clean;
-        img.loading = "lazy";
-        img.onload = () => loading.parentElement.scrollIntoView({behavior:"smooth", block:"end"});
-        loading.append(img);
+
+      bubble.parentElement.parentElement.classList.remove("typing");
+      await typeEffect(bubble, data.reply);
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "copy-btn";
+      copyBtn.textContent = "📋 Sao chép";
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(data.reply);
+        copyBtn.textContent = "✅ Đã chép";
+        setTimeout(() => (copyBtn.textContent = "📋 Sao chép"), 1500);
+      };
+      wrap.append(copyBtn);
+
+      if (/(tạo ảnh|vẽ|tạo hình|làm ảnh|cho ảnh|xin ảnh|\/anh)/i.test(clean)) {
+        const link = document.createElement("a");
+        link.className = "art-btn";
+        link.href = "https://bing.com";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "🎨 Mở Bing Image Creator vẽ ảnh miễn phí ↗";
+        bubble.append(document.createElement("br"), link);
       }
-      loading.parentElement.classList.remove("typing");
-      messages.push({role:"assistant", content:data.reply});
+
+      messages.push({ role: "assistant", content: data.reply });
+      saveHistory();
     } catch (err) {
-      loading.textContent = "Ôi, mình chưa kết nối được: " + err.message;
-      loading.parentElement.classList.remove("typing");
+      bubble.textContent = "Ôi, mình chưa kết nối được: " + err.message;
+      bubble.parentElement.parentElement.classList.remove("typing");
       messages.pop();
     } finally {
       sendBtn.disabled = false;
@@ -148,21 +244,32 @@
     }
   }
 
-  form.addEventListener("submit", e => { e.preventDefault(); sendMessage(promptBox.value); });
-  promptBox.addEventListener("keydown", e => {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    sendMessage(promptBox.value);
+  });
+  promptBox.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
   });
   promptBox.addEventListener("input", () => {
-    promptBox.style.height = "42px";
-    promptBox.style.height = Math.min(promptBox.scrollHeight,150) + "px";
+    promptBox.style.height = "40px";
+    promptBox.style.height = Math.min(promptBox.scrollHeight, 150) + "px";
   });
-  document.querySelectorAll(".chip").forEach(btn => btn.addEventListener("click", () => sendMessage(btn.dataset.prompt)));
+  document.querySelectorAll(".chip").forEach((btn) =>
+    btn.addEventListener("click", () => sendMessage(btn.dataset.prompt))
+  );
   document.getElementById("clear").addEventListener("click", () => {
     messages = [];
+    localStorage.removeItem(STORAGE_KEY);
     chat.replaceChildren();
     welcome.hidden = false;
     chips.hidden = false;
   });
+
+  loadHistory();
 </script>
 </body>
 </html>
