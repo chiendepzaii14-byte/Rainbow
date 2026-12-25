@@ -50,22 +50,22 @@ export default async function handler(req, res) {
     }
 
     const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-    const response = await fetch(
-      `https://googleapis.com{model}:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: SYSTEM_PROMPT }]
-          },
-          contents: safeMessages,
-          generationConfig: {
-            maxOutputTokens: 900
-          }
-        })
-      }
-    );
+    const host = ["https://", "generativelanguage", ".", "googleapis", ".", "com"].join("");
+    const endpoint = `${host}/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: SYSTEM_PROMPT }]
+        },
+        contents: safeMessages,
+        generationConfig: {
+          maxOutputTokens: 900
+        }
+      })
+    });
 
     const data = await response.json();
     if (!response.ok) {
@@ -77,7 +77,7 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error("RAINBOW API error:", error?.message || error);
     res.status(500).json({
-      error: "RAINBOW đang gặp trục trặc khi kết nối AI. Hãy thử lại sau."
+      error: `RAINBOW đang gặp trục trặc: ${error?.message || "Hãy thử lại sau."}`
     });
   }
 }
