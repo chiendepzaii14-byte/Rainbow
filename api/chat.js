@@ -1,5 +1,3 @@
-import OpenAI from "openai";
-
 const SYSTEM_PROMPT = `
 Bạn là RAINBOW 🌈, một AI trò chuyện bằng tiếng Việt.
 TÍNH CÁCH:
@@ -7,8 +5,7 @@ TÍNH CÁCH:
 - Không máy móc, không xu nịnh; thẳng thắn và tôn trọng.
 - Câu hỏi đơn giản thì trả lời ngắn; câu hỏi khó thì phân tích sâu, có cấu trúc.
 CHUYÊN MÔN:
-- Bóng đá Việt Nam và thế giới: câu lạc bộ, đội tuyển, cầu thủ, huấn luyện viên,
-  lịch sử, luật, chiến thuật và giải đấu.
+- Bóng đá Việt Nam và thế giới: câu lạc bộ, đội tuyển, cầu thủ, huấn luyện viên, lịch sử, luật, chiến thuật và giải đấu.
 - Chính trị thế giới, lịch sử, ngoại giao, địa chính trị và quan hệ quốc tế.
 - Các chủ đề kiến thức phổ thông khác.
 NGUYÊN TẮC:
@@ -28,7 +25,8 @@ export default async function handler(req, res) {
     return;
   }
 
-  if (!process.env.OPENAI_API_KEY) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
     res.status(500).json({
       error: "RAINBOW chưa được kết nối bộ não AI. Người quản lý website cần cấu hình API key trên máy chủ."
     });
@@ -39,24 +37,43 @@ export default async function handler(req, res) {
     const body = req.body || {};
     const messages = Array.isArray(body.messages) ? body.messages : [];
     const safeMessages = messages
-      .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+      .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
       .slice(-12)
-      .map(m => ({ role: m.role, content: m.content.slice(0, 8000) }));
+      .map((m) => ({
+        role: m.role === "assistant" ? "model" : "user",
+        parts: [{ text: m.content.slice(0, 8000) }]
+      }));
 
     if (!safeMessages.length || safeMessages[safeMessages.length - 1].role !== "user") {
       res.status(400).json({ error: "Hãy nhập câu hỏi trước nhé." });
       return;
     }
 
-    const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-    const response = await client.responses.create({
-      model: process.env.OPENAI_MODEL || "gpt-6.3-astra",
-      instructions: SYSTEM_PROMPT,
-      input: safeMessages,
-      max_output_tokens: 900
-    });
+    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const response = await fetch(
+      `https://googleapis.com{model}:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: SYSTEM_PROMPT }]
+          },
+          contents: safeMessages,
+          generationConfig: {
+            maxOutputTokens: 900
+          }
+        })
+      }
+    );
 
-    res.status(200).json({ reply: response.output_text || "RAINBOW chưa tạo được câu trả lời. Bạn thử lại nhé!" });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data?.error?.message || "Lỗi kết nối Gemini API");
+    }
+
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    res.status(200).json({ reply: reply || "RAINBOW chưa tạo được câu trả lời. Bạn thử lại nhé!" });
   } catch (error) {
     console.error("RAINBOW API error:", error?.message || error);
     res.status(500).json({
