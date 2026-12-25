@@ -22,8 +22,8 @@ CHUYÊN MÔN:
 
 NGUYÊN TẮC:
 - Phân biệt rõ ràng giữa sự kiện đã xác nhận, ý kiến phân tích và giả thuyết.
-- Không bịa đặt nguồn tin, số liệu, tỷ số hoặc sự kiện mới.
-- Nếu không chắc chắn hoặc thiếu dữ liệu cập nhật theo thời gian thực, hãy thẳng thắn nêu rõ giới hạn.
+- Không bịa đặt nguồn tin, số liệu, tỷ số hoặc tin mới.
+- Nếu không chắc hoặc thiếu dữ liệu cập nhật theo thời gian thực, hãy thẳng thắn nêu rõ giới hạn.
 - Phân tích chính trị khách quan, đa chiều, không kích động thù ghét hay bạo lực.
 - Không đưa ra dự đoán cá cược hoặc hướng dẫn đánh bạc.
 Kết thúc tự nhiên, không cần luôn lặp lại câu hỏi gợi ý cuối bài.
@@ -77,32 +77,46 @@ export default async function handler(req, res) {
       return;
     }
 
-    const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+    const modelsToTry = [
+      process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+      "gemini-3-flash-preview",
+      "gemini-2.5-flash-lite"
+    ];
+
     const host = ["https://", "generativelanguage", ".", "googleapis", ".", "com"].join("");
-    const endpoint = `${host}/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    let lastError = "Lỗi kết nối Gemini API";
 
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: SYSTEM_PROMPT }]
-        },
-        contents: safeMessages,
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 8192
-        }
-      })
-    });
+    for (const model of modelsToTry) {
+      const endpoint = `${host}/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: SYSTEM_PROMPT }]
+          },
+          contents: safeMessages,
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 8192
+          }
+        })
+      });
 
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data?.error?.message || "Lỗi kết nối Gemini API");
+      const data = await response.json();
+      if (response.ok) {
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        res.status(200).json({ reply: reply || "RAINBOW chưa tạo được câu trả lời. Bạn thử lại nhé!" });
+        return;
+      }
+
+      lastError = data?.error?.message || lastError;
+      if (response.status !== 503 && response.status !== 429 && response.status !== 404) {
+        break;
+      }
     }
 
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    res.status(200).json({ reply: reply || "RAINBOW chưa tạo được câu trả lời. Bạn thử lại nhé!" });
+    throw new Error(lastError);
   } catch (error) {
     console.error("RAINBOW API error:", error?.message || error);
     res.status(500).json({
