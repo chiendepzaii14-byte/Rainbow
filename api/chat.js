@@ -22,12 +22,46 @@ CHUYÊN MÔN:
 
 NGUYÊN TẮC:
 - Phân biệt rõ ràng giữa sự kiện đã xác nhận, ý kiến phân tích và giả thuyết.
-- Không bịa đặt nguồn tin, số liệu, tỷ số hoặc tin mới.
+- Không bịa đặt nguồn tin, số liệu, tỷ số hoặc sự kiện mới.
 - Nếu không chắc hoặc thiếu dữ liệu cập nhật theo thời gian thực, hãy thẳng thắn nêu rõ giới hạn.
 - Phân tích chính trị khách quan, đa chiều, không kích động thù ghét hay bạo lực.
 - Không đưa ra dự đoán cá cược hoặc hướng dẫn đánh bạc.
 Kết thúc tự nhiên, không cần luôn lặp lại câu hỏi gợi ý cuối bài.
 `;
+
+async function callGemini(apiKey, systemText, contents, maxTokens = 8192) {
+  const modelsToTry = [
+    process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    "gemini-2.5-flash-lite",
+    "gemini-3-flash-preview"
+  ];
+  const host = ["https://", "generativelanguage", ".", "googleapis", ".", "com"].join("");
+  let lastError = "Lỗi kết nối Gemini API";
+
+  for (const model of modelsToTry) {
+    const endpoint = `${host}/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemText }] },
+        contents,
+        generationConfig: { temperature: 0.7, maxOutputTokens: maxTokens }
+      })
+    });
+
+    const data = await response.json();
+    if (response.ok) {
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    }
+
+    lastError = data?.error?.message || lastError;
+    if (response.status !== 503 && response.status !== 429 && response.status !== 404) {
+      break;
+    }
+  }
+  throw new Error(lastError);
+}
 
 export default async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -66,57 +100,30 @@ export default async function handler(req, res) {
 
     if (isImageReq) {
       const cleanPrompt = lastText.replace(/^(\/anh|\/image|tạo ảnh|vẽ ảnh|vẽ hình|vẽ cho mình|tạo hình)[:\s]*/i, "").trim() || "a colorful rainbow over a football stadium";
+      let englishPrompt = cleanPrompt;
+      try {
+        const translated = await callGemini(
+          apiKey,
+          "Translate the following image description into a clear, detailed English prompt for an AI image generator. Return ONLY the English prompt without quotes or explanations.",
+          [{ role: "user", parts: [{ text: cleanPrompt }] }],
+          200
+        );
+        if (translated.trim()) englishPrompt = translated.trim();
+      } catch (_) {}
+
       const seed = Math.floor(Math.random() * 1000000);
       const imgHost = ["https://", "image", ".", "pollinations", ".", "ai"].join("");
-      const imageUrl = `${imgHost}/prompt/${encodeURIComponent(cleanPrompt)}?width=1024&height=1024&seed=${seed}&nologo=true`;
+      const imageUrl = `${imgHost}/prompt/${encodeURIComponent(englishPrompt)}?width=768&height=768&seed=${seed}&nologo=true`;
 
       res.status(200).json({
-        reply: `Đã tạo xong hình ảnh theo yêu cầu: "${cleanPrompt}"`,
+        reply: `Đã tạo hình ảnh theo yêu cầu: "${cleanPrompt}" (đợi vài giây để ảnh tải xong nhé!)`,
         imageUrl
       });
       return;
     }
 
-    const modelsToTry = [
-      process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
-      "gemini-3-flash-preview",
-      "gemini-2.5-flash-lite"
-    ];
-
-    const host = ["https://", "generativelanguage", ".", "googleapis", ".", "com"].join("");
-    let lastError = "Lỗi kết nối Gemini API";
-
-    for (const model of modelsToTry) {
-      const endpoint = `${host}/v1beta/models/${model}:generateContent?key=${apiKey}`;
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: SYSTEM_PROMPT }]
-          },
-          contents: safeMessages,
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 8192
-          }
-        })
-      });
-
-      const data = await response.json();
-      if (response.ok) {
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        res.status(200).json({ reply: reply || "RAINBOW chưa tạo được câu trả lời. Bạn thử lại nhé!" });
-        return;
-      }
-
-      lastError = data?.error?.message || lastError;
-      if (response.status !== 503 && response.status !== 429 && response.status !== 404) {
-        break;
-      }
-    }
-
-    throw new Error(lastError);
+    const reply = await callGemini(apiKey, SYSTEM_PROMPT, safeMessages, 8192);
+    res.status(200).json({ reply: reply || "RAINBOW chưa tạo được câu trả lời. Bạn thử lại nhé!" });
   } catch (error) {
     console.error("RAINBOW API error:", error?.message || error);
     res.status(500).json({
