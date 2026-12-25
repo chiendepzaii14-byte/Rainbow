@@ -44,10 +44,11 @@
     .user .bubble { background:#24304a;border-radius:16px 4px 16px 16px }
     .bubble strong { color:#fff;font-weight:700 }
     .bubble code { background:#0b1020;padding:2px 6px;border-radius:6px;font-family:monospace;font-size:13px;color:#c4b5fd }
+    .img-box { position:relative;display:inline-block;margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid #ffffff22;max-width:100%;width:380px;background:#0b1020 }
+    .img-box img { display:block;width:100%;height:auto;margin-bottom:-28px }
+    .img-watermark { position:absolute;right:8px;bottom:8px;background:rgba(11,16,32,.86);backdrop-filter:blur(6px);color:#f8fafc;font-size:11px;font-weight:700;letter-spacing:.6px;padding:4px 10px;border-radius:999px;border:1px solid #a78bfa66;box-shadow:0 4px 12px #0006 }
     .copy-btn { align-self:flex-start;background:none;border:0;color:#8290aa;font-size:11px;cursor:pointer;padding:2px 6px;border-radius:6px;font-family:inherit;transition:.15s }
     .copy-btn:hover { color:#edf2ff;background:#ffffff10 }
-    .art-btn { display:inline-block;margin-top:10px;padding:9px 14px;border-radius:12px;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;text-decoration:none;font-weight:600;font-size:13px;transition:transform .15s }
-    .art-btn:hover { transform:scale(1.02) }
     .typing { color:var(--muted);font-style:italic }
     .composer-wrap { position:sticky;bottom:0;padding:12px 0 4px;background:linear-gradient(transparent,var(--bg) 25%); }
     .composer { display:flex;gap:10px;align-items:flex-end;padding:9px 10px;border:1px solid #475569;border-radius:20px;background:#111a2ef2;backdrop-filter:blur(10px);box-shadow:0 12px 36px #0006;transition:border-color .2s }
@@ -78,12 +79,12 @@
     <section class="welcome" id="welcome">
       <div class="rainbow">🌈</div>
       <h2>Xin chào! Mình là RAINBOW</h2>
-      <p>Trợ lý AI thông minh được phát triển bởi <b>Võ Minh Chiến & Gemini</b> — sẵn sàng giải đáp kiến thức, phân tích bóng đá và hỗ trợ sáng tạo cùng bạn.</p>
+      <p>Trợ lý AI thông minh được phát triển bởi <b>Võ Minh Chiến & Gemini</b> — sẵn sàng giải đáp kiến thức, phân tích bóng đá và vẽ hình theo yêu cầu của bạn.</p>
     </section>
 
     <section class="chips" id="chips">
       <button class="chip" data-prompt="Hãy phân tích chiến thuật và phong độ của một đội bóng lớn hiện nay."><b>⚽ Bóng đá</b><span>Chiến thuật, cầu thủ, câu lạc bộ và giải đấu</span></button>
-      <button class="chip" data-prompt="Tạo ảnh một chú voi con dễ thương đang ngủ dưới gốc cây lớn"><b>🎨 Trợ lý Tạo ảnh</b><span>Viết câu lệnh vẽ ảnh & mở studio miễn phí</span></button>
+      <button class="chip" data-prompt="Tạo ảnh một chú voi con dễ thương đang ngủ dưới gốc cây lớn"><b>🎨 Tạo ảnh AI</b><span>Gõ "Tạo ảnh..." hoặc "Vẽ..." để RAINBOW vẽ ngay</span></button>
       <button class="chip" data-prompt="Giải thích bức tranh chính trị và địa chính trị thế giới hiện nay một cách khách quan."><b>🌍 Chính trị & Lịch sử</b><span>Địa chính trị, ngoại giao và quan hệ quốc tế</span></button>
       <button class="chip" data-prompt="Ai đã tạo ra bạn vậy?"><b>✨ Giới thiệu</b><span>Tìm hiểu về Võ Minh Chiến & Gemini</span></button>
     </section>
@@ -91,10 +92,10 @@
     <section id="chat" aria-live="polite"></section>
     <div class="composer-wrap">
       <form class="composer" id="form">
-        <textarea id="prompt" rows="1" maxlength="8000" placeholder="Nhắn tin cho RAINBOW..." aria-label="Tin nhắn"></textarea>
+        <textarea id="prompt" rows="1" maxlength="8000" placeholder="Nhắn tin hoặc gõ 'Tạo ảnh...' cho RAINBOW..." aria-label="Tin nhắn"></textarea>
         <button class="send" id="send" aria-label="Gửi tin nhắn">➤</button>
       </form>
-      <div class="tools"><span>Enter để gửi · Shift + Enter để xuống dòng</span><button class="clear" id="clear">Xóa cuộc trò chuyện</button></div>
+      <div class="tools"><span>Enter để gửi · Gõ "Tạo ảnh + mô tả" để vẽ hình</span><button class="clear" id="clear">Xóa cuộc trò chuyện</button></div>
     </div>
   </main>
   <footer>RAINBOW AI · Được tạo ra bởi Võ Minh Chiến & Gemini · Hãy kiểm chứng thông tin quan trọng.</footer>
@@ -119,7 +120,24 @@
       .replace(/`([^`]+)`/g, "<code>$1</code>");
   }
 
-  function addMessage(role, text, extraClass = "", withCopy = false) {
+  function appendImage(bubble, imageUrl, altText) {
+    const box = document.createElement("div");
+    box.className = "img-box";
+    const img = document.createElement("img");
+    img.src = imageUrl;
+    img.alt = altText;
+    img.loading = "lazy";
+    img.onload = () => box.scrollIntoView({ behavior: "smooth", block: "end" });
+
+    const mark = document.createElement("span");
+    mark.className = "img-watermark";
+    mark.textContent = "🌈 RAINBOW AI";
+
+    box.append(img, mark);
+    bubble.append(document.createElement("br"), box);
+  }
+
+  function addMessage(role, text, extraClass = "", withCopy = false, imageUrl = "") {
     const row = document.createElement("div");
     row.className = `msg ${role} ${extraClass}`;
     const avatar = document.createElement("div");
@@ -132,6 +150,7 @@
     const bubble = document.createElement("div");
     bubble.className = "bubble";
     bubble.innerHTML = formatText(text);
+    if (imageUrl) appendImage(bubble, imageUrl, text);
     wrap.append(bubble);
 
     if (role === "assistant" && withCopy) {
@@ -140,7 +159,7 @@
       copyBtn.className = "copy-btn";
       copyBtn.textContent = "📋 Sao chép";
       copyBtn.onclick = () => {
-        navigator.clipboard.writeText(bubble.innerText);
+        navigator.clipboard.writeText(text);
         copyBtn.textContent = "✅ Đã chép";
         setTimeout(() => (copyBtn.textContent = "📋 Sao chép"), 1500);
       };
@@ -180,7 +199,7 @@
         welcome.hidden = true;
         chips.hidden = true;
         for (const m of messages) {
-          addMessage(m.role, m.content, "", m.role === "assistant");
+          addMessage(m.role, m.content, "", m.role === "assistant", m.imageUrl || "");
         }
       }
     } catch (_) {}
@@ -198,7 +217,7 @@
     promptBox.style.height = "40px";
     sendBtn.disabled = true;
 
-    const { bubble, wrap } = addMessage("assistant", "RAINBOW đang suy nghĩ...", "typing", false);
+    const { bubble, wrap } = addMessage("assistant", "RAINBOW đang xử lý...", "typing", false);
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
@@ -210,6 +229,7 @@
 
       bubble.parentElement.parentElement.classList.remove("typing");
       await typeEffect(bubble, data.reply);
+      if (data.imageUrl) appendImage(bubble, data.imageUrl, clean);
 
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
@@ -222,17 +242,7 @@
       };
       wrap.append(copyBtn);
 
-      if (/(tạo ảnh|vẽ|tạo hình|làm ảnh|cho ảnh|xin ảnh|\/anh)/i.test(clean)) {
-        const link = document.createElement("a");
-        link.className = "art-btn";
-        link.href = "https://bing.com";
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "🎨 Mở Bing Image Creator vẽ ảnh miễn phí ↗";
-        bubble.append(document.createElement("br"), link);
-      }
-
-      messages.push({ role: "assistant", content: data.reply });
+      messages.push({ role: "assistant", content: data.reply, imageUrl: data.imageUrl || "" });
       saveHistory();
     } catch (err) {
       bubble.textContent = "Ôi, mình chưa kết nối được: " + err.message;
