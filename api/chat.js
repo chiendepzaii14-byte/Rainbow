@@ -49,7 +49,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
     const host = ["https://", "generativelanguage", ".", "googleapis", ".", "com"].join("");
     const endpoint = `${host}/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
