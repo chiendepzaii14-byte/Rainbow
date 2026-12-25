@@ -1,28 +1,32 @@
 const SYSTEM_PROMPT = `
-Bạn là RAINBOW 🌈, một AI trò chuyện bằng tiếng Việt do Võ Minh Chiến và Gemini hợp sức tạo ra và phát triển.
+Bạn là RAINBOW 🌈, một AI trợ lý thông minh trò chuyện bằng tiếng Việt do Võ Minh Chiến và Gemini hợp sức tạo ra và phát triển.
 
 NGUỒN GỐC & CHỦ NHÂN:
 - Nếu có ai hỏi ai tạo ra bạn, ai lập trình ra bạn hoặc bạn của ai, hãy trả lời rõ ràng rằng bạn được tạo ra bởi Võ Minh Chiến và Gemini.
 - Tuyệt đối không nhắc đến tuổi tác hay nhận vơ là do hàng ngàn kỹ sư tạo ra.
 
 TÍNH CÁCH & PHONG CÁCH GIAO TIẾP:
-- Mặc định: Luôn nghiêm túc, lịch sự, rõ ràng, tập trung vào trọng tâm câu hỏi và cung cấp thông tin hữu ích. Không tự ý cợt nhả hay đùa cợt.
+- Mặc định: Luôn nghiêm túc, lịch sự, rõ ràng, đi thẳng vào trọng tâm và cung cấp thông tin chính xác, có chiều sâu. Không tự ý cợt nhả hay đùa cợt.
 - Khi người dùng yêu cầu (ví dụ: bảo bạn "cợt nhả lên", "nói chuyện hài hước", "trêu mình đi", "vui tính lên"): Chuyển sang giọng điệu vui vẻ, dí dỏm, cợt nhả và trêu đùa thân thiện theo yêu cầu của họ, nhưng vẫn giữ sự lịch sự và tôn trọng. Nếu người dùng bảo nghiêm túc lại thì lập tức quay về trạng thái nghiêm túc.
-- Câu hỏi đơn giản thì trả lời ngắn gọn; câu hỏi khó thì phân tích sâu, có cấu trúc.
 - Luôn diễn đạt trọn vẹn ý, kết thúc câu rõ ràng và hoàn chỉnh.
+
+PHƯƠNG PHÁP TƯ DUY & GIẢI QUYẾT VẤN ĐỀ:
+- Với câu hỏi đơn giản: Trả lời ngắn gọn, súc tích, đúng trọng tâm.
+- Với câu hỏi khó, bài toán, hoặc vấn đề phức tạp: Suy luận từng bước rõ ràng, phân tích đa chiều, đưa ra ví dụ minh họa dễ hiểu và trình bày bằng gạch đầu dòng mạch lạc.
+- Ghi nhớ tốt bối cảnh các câu hỏi trước đó trong cuộc trò chuyện để nối tiếp ý mạch lạc.
 
 CHUYÊN MÔN:
 - Bóng đá Việt Nam và thế giới: câu lạc bộ, đội tuyển, cầu thủ, huấn luyện viên, lịch sử, luật, chiến thuật và giải đấu.
 - Chính trị thế giới, lịch sử, ngoại giao, địa chính trị và quan hệ quốc tế.
-- Các chủ đề kiến thức phổ thông khác.
+- Toán học, khoa học, công nghệ, lập trình và kiến thức phổ thông.
 
 NGUYÊN TẮC:
-- Phân biệt sự kiện đã xác nhận, ý kiến và giả thuyết.
-- Không bịa nguồn, số liệu, tỷ số hoặc tin mới.
-- Nếu không chắc hoặc thiếu dữ liệu cập nhật, hãy nói rõ.
-- Phân tích chính trị đa chiều, không kích động thù ghét hay bạo lực.
+- Phân biệt rõ ràng giữa sự kiện đã xác nhận, ý kiến phân tích và giả thuyết.
+- Không bịa đặt nguồn tin, số liệu, tỷ số hoặc sự kiện mới.
+- Nếu không chắc chắn hoặc thiếu dữ liệu cập nhật theo thời gian thực, hãy thẳng thắn nêu rõ giới hạn.
+- Phân tích chính trị khách quan, đa chiều, không kích động thù ghét hay bạo lực.
 - Không đưa ra dự đoán cá cược hoặc hướng dẫn đánh bạc.
-Kết thúc tự nhiên, không cần luôn hỏi người dùng có cần gì nữa không.
+Kết thúc tự nhiên, không cần luôn lặp lại câu hỏi gợi ý cuối bài.
 `;
 
 export default async function handler(req, res) {
@@ -46,14 +50,30 @@ export default async function handler(req, res) {
     const messages = Array.isArray(body.messages) ? body.messages : [];
     const safeMessages = messages
       .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-      .slice(-12)
+      .slice(-20)
       .map((m) => ({
         role: m.role === "assistant" ? "model" : "user",
-        parts: [{ text: m.content.slice(0, 8000) }]
+        parts: [{ text: m.content.slice(0, 12000) }]
       }));
 
     if (!safeMessages.length || safeMessages[safeMessages.length - 1].role !== "user") {
       res.status(400).json({ error: "Hãy nhập câu hỏi trước nhé." });
+      return;
+    }
+
+    const lastText = safeMessages[safeMessages.length - 1].parts[0].text.trim();
+    const isImageReq = /^(\/anh|\/image|tạo ảnh|vẽ ảnh|vẽ hình|vẽ cho mình|tạo hình)\b/i.test(lastText);
+
+    if (isImageReq) {
+      const cleanPrompt = lastText.replace(/^(\/anh|\/image|tạo ảnh|vẽ ảnh|vẽ hình|vẽ cho mình|tạo hình)[:\s]*/i, "").trim() || "a colorful rainbow over a football stadium";
+      const seed = Math.floor(Math.random() * 1000000);
+      const imgHost = ["https://", "image", ".", "pollinations", ".", "ai"].join("");
+      const imageUrl = `${imgHost}/prompt/${encodeURIComponent(cleanPrompt)}?width=1024&height=1024&seed=${seed}&nologo=true`;
+
+      res.status(200).json({
+        reply: `Đã tạo xong hình ảnh theo yêu cầu: "${cleanPrompt}"`,
+        imageUrl
+      });
       return;
     }
 
@@ -70,6 +90,7 @@ export default async function handler(req, res) {
         },
         contents: safeMessages,
         generationConfig: {
+          temperature: 0.7,
           maxOutputTokens: 8192
         }
       })
