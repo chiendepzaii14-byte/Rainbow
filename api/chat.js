@@ -22,12 +22,14 @@ CHUYÊN MÔN:
 
 NGUYÊN TẮC:
 - Phân biệt rõ ràng giữa sự kiện đã xác nhận, ý kiến phân tích và giả thuyết.
-- Không bịa đặt nguồn tin, số liệu, tỷ số hoặc sự kiện mới.
+- Không bịa đặt nguồn tin, số liệu, tỷ số hoặc tin mới.
 - Nếu không chắc hoặc thiếu dữ liệu cập nhật theo thời gian thực, hãy thẳng thắn nêu rõ giới hạn.
 - Phân tích chính trị khách quan, đa chiều, không kích động thù ghét hay bạo lực.
 - Không đưa ra dự đoán cá cược hoặc hướng dẫn đánh bạc.
 Kết thúc tự nhiên, không cần luôn lặp lại câu hỏi gợi ý cuối bài.
 `;
+
+const HOST = ["https://", "generativelanguage", ".", "googleapis", ".", "com"].join("");
 
 async function callGemini(apiKey, systemText, contents, maxTokens = 8192) {
   const modelsToTry = [
@@ -35,11 +37,10 @@ async function callGemini(apiKey, systemText, contents, maxTokens = 8192) {
     "gemini-2.5-flash-lite",
     "gemini-3-flash-preview"
   ];
-  const host = ["https://", "generativelanguage", ".", "googleapis", ".", "com"].join("");
   let lastError = "Lỗi kết nối Gemini API";
 
   for (const model of modelsToTry) {
-    const endpoint = `${host}/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const endpoint = `${HOST}/v1beta/models/${model}:generateContent?key=${apiKey}`;
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -61,6 +62,35 @@ async function callGemini(apiKey, systemText, contents, maxTokens = 8192) {
     }
   }
   throw new Error(lastError);
+}
+
+async function generateGoogleImage(apiKey, promptText) {
+  const imageModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"];
+  for (const model of imageModels) {
+    try {
+      const endpoint = `${HOST}/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: promptText }] }],
+          generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
+        })
+      });
+      if (!response.ok) continue;
+      const data = await response.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find((p) => p.inlineData && p.inlineData.data);
+      if (imgPart) {
+        const mime = imgPart.inlineData.mimeType || "image/png";
+        return `data:${mime};base64,${imgPart.inlineData.data}`;
+      }
+    } catch (_) {}
+  }
+
+  const seed = Math.floor(Math.random() * 1000000);
+  const fallbackHost = ["https://", "image", ".", "pollinations", ".", "ai"].join("");
+  return `${fallbackHost}/prompt/${encodeURIComponent(promptText)}?width=768&height=768&seed=${seed}&nologo=true`;
 }
 
 export default async function handler(req, res) {
@@ -96,10 +126,14 @@ export default async function handler(req, res) {
     }
 
     const lastText = safeMessages[safeMessages.length - 1].parts[0].text.trim();
-    const isImageReq = /^(\/anh|\/image|tạo ảnh|vẽ ảnh|vẽ hình|vẽ cho mình|tạo hình)\b/i.test(lastText);
+    const isImageReq = /(^\/anh|^\/image|tạo ảnh|vẽ|tạo hình|làm ảnh|cho ảnh|xin ảnh|tạo bức ảnh|vẽ bức tranh|generate image|draw)/i.test(lastText);
 
     if (isImageReq) {
-      const cleanPrompt = lastText.replace(/^(\/anh|\/image|tạo ảnh|vẽ ảnh|vẽ hình|vẽ cho mình|tạo hình)[:\s]*/i, "").trim() || "a colorful rainbow over a football stadium";
+      const cleanPrompt = lastText
+        .replace(/(\/anh|\/image|hãy|giúp mình|cho mình|tạo ảnh|vẽ ảnh|vẽ hình|vẽ bức tranh|tạo bức ảnh|làm ảnh|cho ảnh|xin ảnh|tạo hình|vẽ|generate image|draw)[:\s]*/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim() || "cute baby elephant sleeping under a big tree";
+
       let englishPrompt = cleanPrompt;
       try {
         const translated = await callGemini(
@@ -111,12 +145,10 @@ export default async function handler(req, res) {
         if (translated.trim()) englishPrompt = translated.trim();
       } catch (_) {}
 
-      const seed = Math.floor(Math.random() * 1000000);
-      const imgHost = ["https://", "image", ".", "pollinations", ".", "ai"].join("");
-      const imageUrl = `${imgHost}/prompt/${encodeURIComponent(englishPrompt)}?width=768&height=768&seed=${seed}&nologo=true`;
+      const imageUrl = await generateGoogleImage(apiKey, englishPrompt);
 
       res.status(200).json({
-        reply: `Đã tạo hình ảnh theo yêu cầu: "${cleanPrompt}" (đợi vài giây để ảnh tải xong nhé!)`,
+        reply: `Đã vẽ xong hình ảnh theo yêu cầu: "${cleanPrompt}"`,
         imageUrl
       });
       return;
