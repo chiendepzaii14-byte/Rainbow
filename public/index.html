@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111827">
-  <meta name="description" content="RAINBOW AI – trò chuyện về bóng đá, chính trị thế giới và kiến thức.">
+  <meta name="description" content="RAINBOW AI – được phát triển bởi Võ Minh Chiến & Gemini.">
   <title>RAINBOW AI 🌈</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,6 +35,7 @@
     .user .avatar { background:#38bdf822;border-color:#38bdf844 }
     .bubble { max-width:min(760px,calc(100% - 45px));padding:12px 15px;border:1px solid var(--line);background:#111a2e;border-radius:4px 16px 16px 16px;line-height:1.7;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere }
     .user .bubble { background:#24304a;border-radius:16px 4px 16px 16px }
+    .bubble img { display:block;max-width:100%;width:380px;border-radius:12px;margin-top:10px;border:1px solid #ffffff22 }
     .typing { color:var(--muted);font-style:italic }
     .composer-wrap { position:sticky;bottom:0;padding:12px 0 4px;background:linear-gradient(transparent,var(--bg) 22%); }
     .composer { display:flex;gap:10px;align-items:flex-end;padding:10px;border:1px solid #59627a;border-radius:20px;background:#111a2e;box-shadow:0 12px 40px #0005; }
@@ -53,7 +54,7 @@
   <header>
     <div class="brand">
       <div class="logo">🌈</div>
-      <div><h1>RAINBOW AI</h1><div class="tagline">YOUR WORLD · YOUR FOOTBALL · YOUR AI</div></div>
+      <div><h1>RAINBOW AI</h1><div class="tagline">VÕ MINH CHIẾN & GEMINI · YOUR AI</div></div>
     </div>
     <div class="status">● Sẵn sàng trò chuyện</div>
   </header>
@@ -62,26 +63,26 @@
     <section class="welcome" id="welcome">
       <div class="rainbow">🌈</div>
       <h2>Xin chào! Mình là RAINBOW</h2>
-      <p>Một người bạn thích bóng đá, mê khám phá thế giới và luôn sẵn sàng cùng bạn phân tích những câu hỏi thú vị.</p>
+      <p>Trợ lý AI thông minh được phát triển bởi <b>Võ Minh Chiến & Gemini</b> — sẵn sàng giải đáp kiến thức, phân tích bóng đá và tạo hình ảnh theo yêu cầu của bạn.</p>
     </section>
 
     <section class="chips" id="chips">
       <button class="chip" data-prompt="Hãy phân tích chiến thuật và phong độ của một đội bóng lớn hiện nay."><b>⚽ Bóng đá</b><span>Chiến thuật, cầu thủ, câu lạc bộ và giải đấu</span></button>
-      <button class="chip" data-prompt="Giải thích bức tranh chính trị và địa chính trị thế giới hiện nay một cách khách quan."><b>🌍 Chính trị thế giới</b><span>Địa chính trị, ngoại giao và quan hệ quốc tế</span></button>
-      <button class="chip" data-prompt="Kể cho mình một sự thật lịch sử thế giới thú vị mà ít người biết."><b>📚 Lịch sử</b><span>Những câu chuyện và sự kiện đáng chú ý</span></button>
-      <button class="chip" data-prompt="Chào RAINBOW! Hôm nay có chủ đề thú vị nào để trò chuyện không?"><b>💬 Trò chuyện</b><span>Bắt đầu một cuộc trò chuyện tự do</span></button>
+      <button class="chip" data-prompt="Tạo ảnh một cầu thủ bóng đá đang sút bóng dưới bầu trời cầu vồng rực rỡ"><b>🎨 Tạo ảnh AI</b><span>Gõ "Tạo ảnh..." để RAINBOW vẽ hình ngay</span></button>
+      <button class="chip" data-prompt="Giải thích bức tranh chính trị và địa chính trị thế giới hiện nay một cách khách quan."><b>🌍 Chính trị & Lịch sử</b><span>Địa chính trị, ngoại giao và sự kiện thế giới</span></button>
+      <button class="chip" data-prompt="Ai đã tạo ra bạn vậy?"><b>✨ Giới thiệu</b><span>Tìm hiểu về Võ Minh Chiến & Gemini</span></button>
     </section>
 
     <section id="chat" aria-live="polite"></section>
     <div class="composer-wrap">
       <form class="composer" id="form">
-        <textarea id="prompt" rows="1" maxlength="8000" placeholder="Nhắn tin cho RAINBOW..." aria-label="Tin nhắn"></textarea>
+        <textarea id="prompt" rows="1" maxlength="8000" placeholder="Nhắn tin hoặc gõ 'Tạo ảnh...' cho RAINBOW..." aria-label="Tin nhắn"></textarea>
         <button class="send" id="send" aria-label="Gửi tin nhắn">➤</button>
       </form>
-      <div class="tools"><span>Enter để gửi · Shift + Enter để xuống dòng</span><button class="clear" id="clear">Xóa cuộc trò chuyện</button></div>
+      <div class="tools"><span>Enter để gửi · Gõ "Tạo ảnh + mô tả" để vẽ hình</span><button class="clear" id="clear">Xóa cuộc trò chuyện</button></div>
     </div>
   </main>
-  <footer>RAINBOW AI · Trả lời có thể chưa hoàn toàn chính xác; hãy kiểm chứng thông tin quan trọng.</footer>
+  <footer>RAINBOW AI · Được tạo ra bởi Võ Minh Chiến & Gemini · Hãy kiểm chứng thông tin quan trọng.</footer>
 </div>
 <script>
   const chat = document.getElementById("chat");
@@ -117,7 +118,7 @@
     promptBox.value = "";
     promptBox.style.height = "42px";
     sendBtn.disabled = true;
-    const loading = addMessage("assistant", "RAINBOW đang suy nghĩ một chút...", "typing");
+    const loading = addMessage("assistant", "RAINBOW đang xử lý một chút...", "typing");
     try {
       const response = await fetch("/api/chat", {
         method:"POST",
@@ -127,6 +128,14 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Không thể kết nối AI.");
       loading.textContent = data.reply;
+      if (data.imageUrl) {
+        const img = document.createElement("img");
+        img.src = data.imageUrl;
+        img.alt = clean;
+        img.loading = "lazy";
+        img.onload = () => loading.parentElement.scrollIntoView({behavior:"smooth", block:"end"});
+        loading.append(img);
+      }
       loading.parentElement.classList.remove("typing");
       messages.push({role:"assistant", content:data.reply});
     } catch (err) {
