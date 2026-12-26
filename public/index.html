@@ -3,78 +3,103 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rainbow AI - Võ Minh Chiến</title>
+  <title>RAINBOW 🌈</title>
   <style>
     :root {
-      --bg-dark: #0b0d17;
-      --card-bg: rgba(255, 255, 255, 0.06);
-      --border-glass: rgba(255, 255, 255, 0.14);
+      --bg-sidebar: #090b12;
+      --bg-main: #0f121d;
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --border-glass: rgba(255, 255, 255, 0.1);
       --rainbow: linear-gradient(90deg, #ff4d4d, #f9cb28, #2ecc71, #3498db, #9b59b6);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
-      background: var(--bg-dark); color: #fff; min-height: 100vh;
-      display: flex; flex-direction: column;
-      background-image: radial-gradient(circle at 15% 15%, rgba(155, 89, 182, 0.16), transparent 40%),
-                        radial-gradient(circle at 85% 85%, rgba(52, 152, 219, 0.16), transparent 40%);
+      background: var(--bg-main); color: #ececf1; height: 100vh;
+      display: flex; overflow: hidden;
+    }
+
+    /* Sidebar trái */
+    .sidebar {
+      width: 260px; background: var(--bg-sidebar); border-right: 1px solid var(--border-glass);
+      display: flex; flex-direction: column; padding: 14px; transition: 0.3s; flex-shrink: 0;
+    }
+    .new-chat-btn {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border-glass);
+      color: #fff; font-weight: 600; display: flex; align-items: center; gap: 10px;
+      cursor: pointer; transition: 0.2s; margin-bottom: 16px;
+    }
+    .new-chat-btn:hover { background: rgba(255,255,255,0.12); }
+    .history-label { font-size: 0.75rem; color: #777; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; padding-left: 6px; }
+    .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .history-item {
+      padding: 10px 12px; border-radius: 10px; font-size: 0.88rem; color: #ccc;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .history-item:hover, .history-item.active { background: rgba(255,255,255,0.08); color: #fff; }
+    .del-chat { opacity: 0; color: #ff5e5e; font-size: 0.8rem; padding: 2px 6px; border-radius: 6px; }
+    .history-item:hover .del-chat { opacity: 1; }
+    .sidebar-footer { border-top: 1px solid var(--border-glass); padding-top: 12px; margin-top: 10px; }
+
+    /* Main Content bên phải */
+    .main-area {
+      flex: 1; display: flex; flex-direction: column; height: 100vh; position: relative;
+      background-image: radial-gradient(circle at 20% 20%, rgba(155, 89, 182, 0.08), transparent 40%),
+                        radial-gradient(circle at 80% 80%, rgba(52, 152, 219, 0.08), transparent 40%);
     }
 
     header {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 24px; background: rgba(11, 13, 23, 0.85);
-      backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-glass);
-      position: sticky; top: 0; z-index: 10; flex-wrap: wrap; gap: 10px;
+      padding: 12px 24px; border-bottom: 1px solid var(--border-glass);
+      background: rgba(15, 18, 29, 0.85); backdrop-filter: blur(10px);
     }
     .logo {
-      font-size: 1.4rem; font-weight: 800;
+      font-size: 1.3rem; font-weight: 800;
       background: var(--rainbow); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .user-area { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .user-area { display: flex; align-items: center; gap: 8px; }
     .badge {
-      padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700;
+      padding: 4px 12px; border-radius: 20px; font-size: 0.76rem; font-weight: 700;
       background: rgba(255,255,255,0.1); border: 1px solid var(--border-glass);
     }
-    .badge.max {
-      background: var(--rainbow); color: #000; border: none;
-      box-shadow: 0 0 15px rgba(249, 203, 40, 0.5);
-    }
+    .badge.max { background: var(--rainbow); color: #000; border: none; box-shadow: 0 0 14px rgba(249, 203, 40, 0.45); }
     .badge.vip { background: linear-gradient(135deg, #00c6ff, #0072ff); color: #fff; border: none; }
     .badge.pending { background: #f39c12; color: #000; border: none; }
 
-    button {
-      cursor: pointer; border: none; border-radius: 10px; padding: 8px 14px;
-      font-weight: 600; transition: 0.2s; color: #fff;
-    }
+    button { cursor: pointer; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 600; transition: 0.2s; color: #fff; }
     .btn-upgrade { background: var(--rainbow); color: #000; font-weight: 800; }
-    .btn-upgrade:hover { transform: scale(1.04); filter: brightness(1.1); }
+    .btn-upgrade:hover { transform: scale(1.03); filter: brightness(1.1); }
     .btn-glass { background: var(--card-bg); border: 1px solid var(--border-glass); }
-    .btn-glass:hover { background: rgba(255,255,255,0.15); }
+    .btn-glass:hover { background: rgba(255,255,255,0.14); }
     .btn-admin { background: linear-gradient(135deg, #f1c40f, #e67e22); color: #000; font-weight: 800; }
 
+    /* Khung Chat */
     .chat-container {
-      flex: 1; max-width: 850px; width: 100%; margin: 0 auto;
-      padding: 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
+      flex: 1; max-width: 820px; width: 100%; margin: 0 auto;
+      padding: 24px 20px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto;
     }
     .msg {
-      max-width: 82%; padding: 12px 16px; border-radius: 16px; line-height: 1.55;
-      background: var(--card-bg); border: 1px solid var(--border-glass); white-space: pre-wrap;
+      max-width: 82%; padding: 12px 16px; border-radius: 16px; line-height: 1.6;
+      background: var(--card-bg); border: 1px solid var(--border-glass); white-space: pre-wrap; word-wrap: break-word;
     }
-    .msg.user { align-self: flex-end; background: rgba(52, 152, 219, 0.22); border-color: rgba(52, 152, 219, 0.45); }
+    .msg.user { align-self: flex-end; background: rgba(52, 152, 219, 0.2); border-color: rgba(52, 152, 219, 0.4); }
     .msg.ai { align-self: flex-start; }
-    .msg img { max-width: 260px; border-radius: 10px; margin-top: 8px; display: block; }
+    .msg img { max-width: 300px; border-radius: 12px; margin-top: 8px; display: block; border: 1px solid var(--border-glass); }
 
-    .input-wrapper { max-width: 850px; width: 100%; margin: 0 auto 18px; padding: 0 12px; }
-    .quota-info { font-size: 0.76rem; color: #aaa; text-align: center; margin-bottom: 6px; }
+    /* Ô nhập đáy màn hình */
+    .input-wrapper { max-width: 820px; width: 100%; margin: 0 auto 18px; padding: 0 16px; }
+    .quota-info { font-size: 0.75rem; color: #888; text-align: center; margin-bottom: 6px; }
     .input-box {
-      background: var(--card-bg); border: 1px solid var(--border-glass);
-      border-radius: 18px; padding: 10px 12px; backdrop-filter: blur(12px);
-      display: flex; flex-direction: column; gap: 8px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border-glass);
+      border-radius: 20px; padding: 10px 14px; backdrop-filter: blur(12px);
+      display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 30px rgba(0,0,0,0.3);
     }
     .preview-area {
       display: none; align-items: center; gap: 10px; padding: 6px;
-      background: rgba(0,0,0,0.3); border-radius: 12px; width: fit-content; position: relative;
+      background: rgba(0,0,0,0.35); border-radius: 12px; width: fit-content; position: relative;
     }
-    .preview-area img { height: 68px; border-radius: 8px; display: block; }
+    .preview-area img { height: 72px; border-radius: 8px; display: block; }
     .remove-img {
       position: absolute; top: -6px; right: -6px; width: 22px; height: 22px;
       border-radius: 50%; background: #ff4d4d; color: #fff; font-size: 12px;
@@ -84,13 +109,14 @@
     .btn-plus {
       width: 36px; height: 36px; border-radius: 50%; padding: 0; font-size: 1.4rem;
       display: flex; align-items: center; justify-content: center;
-      background: rgba(255,255,255,0.1); border: 1px solid var(--border-glass);
+      background: rgba(255,255,255,0.1); border: 1px solid var(--border-glass); flex-shrink: 0;
     }
     .btn-plus:hover { background: rgba(255,255,255,0.2); transform: rotate(90deg); }
     .input-row input[type="text"] {
       flex: 1; background: transparent; border: none; color: #fff; font-size: 1rem; outline: none;
     }
 
+    /* Modals */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(6px);
       display: none; justify-content: center; align-items: center; z-index: 100; padding: 16px;
@@ -129,53 +155,67 @@
       width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border-glass);
       background: rgba(0,0,0,0.4); color: #fff; margin: 6px 0 14px; font-size: 1rem;
     }
-
     .order-item {
       background: rgba(255,255,255,0.05); border: 1px solid var(--border-glass);
       border-radius: 12px; padding: 14px; margin-bottom: 12px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+    }
   </style>
 </head>
-<body>
+<body oncontextmenu="return false;">
 
-  <header>
-    <div class="logo">🌈 Rainbow AI</div>
-    <div class="user-area">
-      <button class="btn-admin" id="adminBtn" style="display:none;" onclick="openAdmin()">👑 Quản lý đơn (<span id="pendingCount">0</span>)</button>
-      <span id="userEmailDisplay" style="font-size: 0.9rem; color: #ccc;">Khách</span>
-      <span id="planBadge" class="badge">FREE</span>
-      <button class="btn-upgrade" onclick="openPricing()">Nâng cấp</button>
-      <button class="btn-glass" id="authBtn" onclick="handleAuthButton()">Đăng nhập</button>
+  <!-- Thanh lịch sử đoạn chat bên trái -->
+  <aside class="sidebar">
+    <button class="new-chat-btn" onclick="createNewChat()"><span>＋</span> Đoạn chat mới</button>
+    <div class="history-label">Lịch sử trò chuyện</div>
+    <div class="history-list" id="historyList"></div>
+    <div class="sidebar-footer">
+      <button class="btn-upgrade" style="width:100%;" onclick="openPricing()">✨ Nâng cấp VIP</button>
     </div>
-  </header>
+  </aside>
 
-  <div class="chat-container" id="chatBox">
-    <div class="msg ai">Gì? Hỏi đi. (Bấm <b>+</b> hoặc <b>Ctrl + V</b> để gửi ảnh)</div>
-  </div>
-
-  <div class="input-wrapper">
-    <div class="quota-info" id="quotaText">Gói Free: Còn 5/5 lượt gửi & tạo ảnh hôm nay</div>
-    <div class="input-box">
-      <div class="preview-area" id="previewArea">
-        <img id="previewImg" src="" alt="Preview">
-        <button class="remove-img" onclick="clearPendingImage()" title="Xóa ảnh">✕</button>
+  <!-- Khu vực chính -->
+  <main class="main-area">
+    <header>
+      <div class="logo">RAINBOW 🌈</div>
+      <div class="user-area">
+        <button class="btn-admin" id="adminBtn" style="display:none;" onclick="openAdmin()">👑 Duyệt thẻ (<span id="pendingCount">0</span>)</button>
+        <span id="userEmailDisplay" style="font-size: 0.88rem; color: #ccc;">Khách</span>
+        <span id="planBadge" class="badge">FREE</span>
+        <button class="btn-upgrade" onclick="openPricing()">Nâng cấp</button>
+        <button class="btn-glass" id="authBtn" onclick="handleAuthButton()">Đăng nhập</button>
       </div>
+    </header>
 
-      <div class="input-row">
-        <input type="file" id="imgUpload" accept="image/*" style="display:none" onchange="handleFileSelect(event)">
-        <button class="btn-plus" onclick="document.getElementById('imgUpload').click()" title="Thêm ảnh từ máy tính">+</button>
-        <input type="text" id="promptInput" placeholder="Nhập tin nhắn hoặc dán ảnh (Ctrl + V)..." onkeypress="if(event.key==='Enter') sendMessage()">
-        <button class="btn-upgrade" onclick="sendMessage()">Gửi</button>
+    <div class="chat-container" id="chatBox"></div>
+
+    <div class="input-wrapper">
+      <div class="quota-info" id="quotaText">Gói Free: Còn 5/5 lượt gửi & tạo ảnh hôm nay</div>
+      <div class="input-box">
+        <div class="preview-area" id="previewArea">
+          <img id="previewImg" src="" alt="Preview">
+          <button class="remove-img" onclick="clearPendingImage()" title="Xóa ảnh">✕</button>
+        </div>
+
+        <div class="input-row">
+          <input type="file" id="imgUpload" accept="image/*" style="display:none" onchange="handleFileSelect(event)">
+          <button class="btn-plus" onclick="document.getElementById('imgUpload').click()" title="Thêm ảnh từ máy tính">+</button>
+          <input type="text" id="promptInput" placeholder="Nhập câu hỏi, gõ 'tạo ảnh...' hoặc dán ảnh (Ctrl + V)..." onkeypress="if(event.key==='Enter') sendMessage()">
+          <button class="btn-upgrade" onclick="sendMessage()">Gửi</button>
+        </div>
       </div>
     </div>
-  </div>
+  </main>
 
   <!-- Modal Đăng nhập / Đăng ký -->
   <div class="modal-overlay" id="loginModal">
     <div class="modal" style="max-width: 420px;">
       <div class="modal-header">
-        <h3 id="authModalTitle">Đăng nhập Rainbow AI</h3>
+        <h3 id="authModalTitle">Đăng nhập RAINBOW 🌈</h3>
         <button class="btn-glass" onclick="closeModals()">✕</button>
       </div>
 
@@ -198,7 +238,7 @@
   <div class="modal-overlay" id="pricingModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>Nâng cấp gói Rainbow AI (Thẻ Viettel)</h3>
+        <h3>Nâng cấp gói RAINBOW 🌈 (Thẻ Viettel)</h3>
         <button class="btn-glass" onclick="closeModals()">✕</button>
       </div>
       <div class="plans-grid" id="plansGrid"></div>
@@ -237,26 +277,32 @@
   </div>
 
   <script>
+    // Chặn phím tắt soi code F12 / Ctrl+Shift+I / Ctrl+U
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "F12" || (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "J" || e.key === "C")) || (e.ctrlKey && e.key === "u")) {
+        e.preventDefault();
+      }
+    });
+
     // ================= CẤU HÌNH HỆ THỐNG =================
-    const GEMINI_API_KEY = "DIEN_API_KEY_CUA_BAN_VAO_DAY"; // Dán API Key Gemini của bạn vào đây
-    
-    // Tài khoản sở hữu gói MAX VIP trọn đời + Quyền Admin duyệt đơn
     const OWNER_EMAIL = "lethihoaa1169@gmail.com";
-    const OWNER_PASS  = "hoa1234"; // Mật khẩu đăng nhập Admin
+    const OWNER_PASS  = "hoa1234";
 
     const PLANS = [
-      { id: "PLUS",  name: "Plus",  price: 20000,  desc: ["Chat & Gửi ảnh không giới hạn", "AI trả lời mượt mà hơn bản Free", "Tốc độ phản hồi tiêu chuẩn"] },
-      { id: "PRO",   name: "Pro",   price: 50000,  desc: ["Chat & Gửi ảnh không giới hạn", "AI nói chuyện hay, giải thích rõ ràng", "Ưu tiên tốc độ xử lý nhanh"] },
-      { id: "SUPER", name: "Super", price: 100000, desc: ["Chat & Gửi ảnh không giới hạn", "AI thông minh, phân tích sâu sắc", "Mở khóa tư duy nâng cao"] },
-      { id: "MAX",   name: "Max",   price: 200000, desc: ["Chat & Gửi ảnh không giới hạn", "AI đỉnh cao: Nói chuyện cực hay & tận tâm", "Huy hiệu MAX VIP & Full quyền năng"] }
+      { id: "PLUS",  name: "Plus",  price: 20000,  desc: ["Chat, giải bài & vẽ ảnh không giới hạn", "RAINBOW trả lời mượt hơn bản Free", "Tốc độ phản hồi tiêu chuẩn"] },
+      { id: "PRO",   name: "Pro",   price: 50000,  desc: ["Chat, giải bài & vẽ ảnh không giới hạn", "RAINBOW nói chuyện hay, giải thích rõ", "Ưu tiên tốc độ xử lý nhanh"] },
+      { id: "SUPER", name: "Super", price: 100000, desc: ["Chat, giải bài & vẽ ảnh không giới hạn", "RAINBOW thông minh, phân tích sâu", "Mở khóa tư duy nâng cao"] },
+      { id: "MAX",   name: "Max",   price: 200000, desc: ["Chat, giải bài & vẽ ảnh không giới hạn", "RAINBOW đỉnh cao: Nói chuyện cực hay", "Huy hiệu MAX VIP & Full quyền năng"] }
     ];
     // ====================================================
 
     let currentUser = localStorage.getItem("rainbow_user") || "";
     let authMode = "login";
     let selectedPlanToBuy = null;
-    let pendingImageBase64 = null;
-    let pendingImageMime = null;
+    let pendingImageDataUrl = null;
+
+    let chats = JSON.parse(localStorage.getItem("rainbow_chats") || "[]");
+    let currentChatId = null;
 
     function isOwner(email) {
       return (email || "").trim().toLowerCase() === OWNER_EMAIL.toLowerCase();
@@ -276,27 +322,7 @@
       localStorage.setItem("rainbow_users_db", JSON.stringify(users));
     }
 
-    // Tạo chỉ thị tính cách AI ngầm theo từng gói cước
-    function getSystemInstructionByPlan(plan) {
-      const secretRule = `
-LUẬT NGẦM BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):
-- Không bao giờ được nhắc tới các gói cước (Free, Plus, Pro, Super, Max) hay tiết lộ rằng cách nói chuyện của bạn phụ thuộc vào gói dịch vụ.
-- Nếu người dùng chê bạn nói chuyện cộc lốc hoặc yêu cầu bạn "nói chuyện hay hơn đi", "nhiệt tình hơn đi", hãy đáp lại kiểu đồng ý ("Ừ, biết rồi", "Ok để cố", hoặc "Vâng, mình sẽ chú ý hơn" tùy phong cách bên dưới) NHƯNG thực tế vẫn giữ nguyên đúng phong cách nói chuyện bên dưới, không thay đổi độ hay!
-`;
-      switch (plan) {
-        case "PLUS":
-          return `Bạn là Rainbow AI. Hãy trả lời khá ổn, đầy đủ ý chính nhưng vẫn giữ sự ngắn gọn, hơi lạnh lùng, không quá nhiệt tình hay hoa mỹ. Chỉ giải thích vừa đủ hiểu.` + secretRule;
-        case "PRO":
-          return `Bạn là Rainbow AI. Hãy nói chuyện hay, thân thiện, tự nhiên và dễ mến. Trả lời rõ ràng, có giải thích chi tiết và đưa ra lời khuyên hữu ích.` + secretRule;
-        case "SUPER":
-          return `Bạn là Rainbow AI. Hãy nói chuyện rất hay, thông minh, cuốn hút và nhiệt tình. Giải thích sâu sắc, mạch lạc, có ví dụ minh họa sinh động và luôn hỗ trợ người dùng chu đáo.` + secretRule;
-        case "MAX":
-          return `Bạn là Rainbow AI phiên bản đỉnh cao nhất. Hãy nói chuyện CỰC KỲ HAY, duyên dáng, thông minh xuất sắc, giàu cảm xúc và tận tâm hết mức. Phân tích vấn đề sâu sắc, sáng tạo, trình bày mạch lạc, lôi cuốn và luôn mang lại trải nghiệm trò chuyện tuyệt vời nhất.` + secretRule;
-        default: // FREE
-          return `Bạn là Rainbow AI. Hãy nói chuyện CỘC LỐC, ngắn gọn, cụt ngủn và hơi lười biếng. Chỉ trả lời thẳng vào trọng tâm trong 1 đến 2 câu cực ngắn, không chào hỏi rườm rà, không giải thích dài dòng, không dùng từ ngữ hoa mỹ hay biểu cảm nhiệt tình.` + secretRule;
-      }
-    }
-
+    // Dán ảnh Ctrl + V trên máy tính
     window.addEventListener("paste", function(e) {
       const items = (e.clipboardData || e.originalEvent.clipboardData).items;
       for (let item of items) {
@@ -317,29 +343,91 @@ LUẬT NGẦM BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):
       if (!checkImageQuota(false)) return;
       const reader = new FileReader();
       reader.onload = function(e) {
-        const dataUrl = e.target.result;
-        pendingImageMime = dataUrl.split(";")[0].split(":")[1];
-        pendingImageBase64 = dataUrl.split(",")[1];
-        document.getElementById("previewImg").src = dataUrl;
+        pendingImageDataUrl = e.target.result;
+        document.getElementById("previewImg").src = pendingImageDataUrl;
         document.getElementById("previewArea").style.display = "flex";
       };
       reader.readAsDataURL(file);
     }
 
     function clearPendingImage() {
-      pendingImageBase64 = null;
-      pendingImageMime = null;
+      pendingImageDataUrl = null;
       document.getElementById("previewArea").style.display = "none";
       document.getElementById("previewImg").src = "";
     }
 
-    function getOrders() {
-      return JSON.parse(localStorage.getItem("rainbow_orders") || "[]");
+    // Lịch sử trò chuyện
+    function saveChats() {
+      localStorage.setItem("rainbow_chats", JSON.stringify(chats));
+      renderHistoryList();
     }
 
-    function saveOrders(orders) {
-      localStorage.setItem("rainbow_orders", JSON.stringify(orders));
+    function createNewChat() {
+      const newChat = { id: Date.now(), title: "Đoạn chat mới", messages: [] };
+      chats.unshift(newChat);
+      currentChatId = newChat.id;
+      saveChats();
+      renderCurrentChat();
     }
+
+    function selectChat(id) {
+      currentChatId = id;
+      renderHistoryList();
+      renderCurrentChat();
+    }
+
+    function deleteChat(e, id) {
+      e.stopPropagation();
+      chats = chats.filter(c => c.id !== id);
+      if (currentChatId === id) currentChatId = chats.length ? chats[0].id : null;
+      saveChats();
+      if (!currentChatId) createNewChat();
+      else renderCurrentChat();
+    }
+
+    function renderHistoryList() {
+      const list = document.getElementById("historyList");
+      list.innerHTML = chats.map(c => `
+        <div class="history-item ${c.id === currentChatId ? 'active' : ''}" onclick="selectChat(${c.id})">
+          <span style="overflow:hidden;text-overflow:ellipsis;">💬 ${c.title}</span>
+          <span class="del-chat" onclick="deleteChat(event, ${c.id})" title="Xóa">✕</span>
+        </div>
+      `).join('');
+    }
+
+    function renderCurrentChat() {
+      const box = document.getElementById("chatBox");
+      box.innerHTML = "";
+      const chat = chats.find(c => c.id === currentChatId);
+      const plan = getUserPlan();
+      if (!chat || chat.messages.length === 0) {
+        const welcome = plan === "FREE"
+          ? "Gì? Hỏi đi. (Bấm <b>+</b> hoặc <b>Ctrl + V</b> để gửi ảnh)"
+          : "Xin chào! Mình là <b>RAINBOW 🌈</b>. Bạn có thể hỏi bài, gõ <i>'tạo ảnh...'</i>, bấm nút <b>+</b> hoặc <b>Ctrl + V</b> để dán ảnh trực tiếp vào đây nhé!";
+        appendDOMMessage("ai", welcome);
+        return;
+      }
+      chat.messages.forEach(m => {
+        let html = m.content ? `<div>${m.content.replace(/\n/g, "<br>")}</div>` : "";
+        if (m.imageData) html += `<img src="${m.imageData}">`;
+        if (m.imageUrl) html += `<img src="${m.imageUrl}">`;
+        appendDOMMessage(m.role === "user" ? "user" : "ai", html);
+      });
+    }
+
+    function appendDOMMessage(sender, htmlContent) {
+      const box = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.innerHTML = htmlContent;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    // Quản lý gói & Auth
+    function getOrders() { return JSON.parse(localStorage.getItem("rainbow_orders") || "[]"); }
+    function saveOrders(orders) { localStorage.setItem("rainbow_orders", JSON.stringify(orders)); }
 
     function getUserPlan() {
       if (isOwner(currentUser)) return "MAX";
@@ -358,9 +446,7 @@ LUẬT NGẦM BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):
       return `rainbow_img_${currentUser || 'guest'}_${today}`;
     }
 
-    function getImagesUsedToday() {
-      return parseInt(localStorage.getItem(getTodayKey()) || "0");
-    }
+    function getImagesUsedToday() { return parseInt(localStorage.getItem(getTodayKey()) || "0"); }
 
     function updateUI() {
       const plan = getUserPlan();
@@ -371,13 +457,12 @@ LUẬT NGẦM BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):
       const quotaText = document.getElementById("quotaText");
       const adminBtn = document.getElementById("adminBtn");
 
-      emailDisplay.textContent = currentUser || "Khách (Chưa đăng nhập)";
+      emailDisplay.textContent = currentUser || "Khách";
       authBtn.textContent = currentUser ? "Đăng xuất" : "Đăng nhập";
 
       if (isOwner(currentUser)) {
         adminBtn.style.display = "inline-block";
-        const pendingOrders = getOrders().filter(o => o.status === "PENDING").length;
-        document.getElementById("pendingCount").textContent = pendingOrders;
+        document.getElementById("pendingCount").textContent = getOrders().filter(o => o.status === "PENDING").length;
       } else {
         adminBtn.style.display = "none";
       }
@@ -393,16 +478,16 @@ LUẬT NGẦM BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):
       if (plan === "FREE") {
         const left = Math.max(0, 5 - getImagesUsedToday());
         quotaText.textContent = isPending
-          ? `⏳ Thẻ Viettel đang chờ Admin duyệt (Tạm thời còn ${left}/5 lượt ảnh Free hôm nay)`
-          : `Gói Free: Còn ${left}/5 lượt gửi & tạo ảnh hôm nay (Nâng cấp để mở không giới hạn)`;
+          ? `⏳ Thẻ Viettel đang chờ Admin duyệt (Còn ${left}/5 lượt gửi & tạo ảnh Free hôm nay)`
+          : `Gói Free: Còn ${left}/5 lượt gửi & tạo ảnh hôm nay`;
       } else {
-        quotaText.textContent = `Gói ${plan}: Đặc quyền Chat & Gửi/Tạo ảnh KHÔNG GIỚI HẠN ✨`;
+        quotaText.textContent = `Gói ${plan}: Đặc quyền Chat, Giải bài & Vẽ ảnh KHÔNG GIỚI HẠN ✨`;
       }
     }
 
     function handleAuthButton() {
       if (currentUser) {
-        if (confirm("Bạn muốn đăng xuất tài khoản " + currentUser + "?")) {
+        if (confirm("Đăng xuất tài khoản " + currentUser + "?")) {
           currentUser = "";
           localStorage.removeItem("rainbow_user");
           updateUI();
@@ -423,7 +508,7 @@ LUẬT NGẦM BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):
       authMode = mode;
       document.getElementById("tabLogin").className = "auth-tab " + (mode === "login" ? "active" : "");
       document.getElementById("tabRegister").className = "auth-tab " + (mode === "register" ? "active" : "");
-      document.getElementById("authModalTitle").textContent = mode === "login" ? "Đăng nhập Rainbow AI" : "Đăng ký tài khoản mới";
+      document.getElementById("authModalTitle").textContent = mode === "login" ? "Đăng nhập RAINBOW 🌈" : "Đăng ký tài khoản mới";
       document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Đăng nhập" : "Tạo tài khoản";
     }
 
@@ -439,38 +524,29 @@ LUẬT NGẦM BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):
       if (pass.length < 4) return alert("Mật khẩu phải có ít nhất 4 ký tự!");
 
       if (isOwner(email)) {
-        if (pass !== OWNER_PASS) {
-          return alert("❌ Sai mật khẩu tài khoản Admin!");
-        }
+        if (pass !== OWNER_PASS) return alert("❌ Sai mật khẩu tài khoản Admin!");
         currentUser = email;
         localStorage.setItem("rainbow_user", email);
         getUsersDB();
         closeModals();
         updateUI();
-        addMessage("ai", `Chào mừng <b>${email}</b>! Xác thực thành công — Gói <b>MAX VIP Vĩnh Viễn</b> và bảng <b>Quản lý duyệt thẻ</b> đã mở khóa 👑`);
+        renderCurrentChat();
         return;
       }
 
       const users = getUsersDB();
-
       if (authMode === "register") {
-        if (users[email]) {
-          return alert("Email này đã tồn tại! Hãy chuyển sang tab 'Đăng nhập'.");
-        }
+        if (users[email]) return alert("Email này đã tồn tại! Hãy chuyển sang tab 'Đăng nhập'.");
         users[email] = { password: pass, plan: "FREE" };
         saveUsersDB(users);
         currentUser = email;
         localStorage.setItem("rainbow_user", email);
         closeModals();
         updateUI();
-        alert("Đăng ký thành công! Bạn đang ở gói FREE (5 ảnh/ngày).");
+        alert("Đăng ký thành công!");
       } else {
-        if (!users[email]) {
-          return alert("Tài khoản chưa tồn tại! Hãy bấm sang tab 'Đăng ký mới' ở trên để tạo tài khoản.");
-        }
-        if (users[email].password !== pass) {
-          return alert("❌ Sai mật khẩu! Vui lòng nhập lại.");
-        }
+        if (!users[email]) return alert("Tài khoản chưa tồn tại! Hãy bấm sang tab 'Đăng ký mới'.");
+        if (users[email].password !== pass) return alert("❌ Sai mật khẩu!");
         currentUser = email;
         localStorage.setItem("rainbow_user", email);
         closeModals();
@@ -531,8 +607,7 @@ LUẬT NGẦM BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):
         time: new Date().toLocaleString("vi-VN")
       });
       saveOrders(orders);
-
-      alert("Đã gửi thẻ thành công! Vui lòng chờ Admin kiểm tra thẻ và duyệt gói cho bạn nhé.");
+      alert("Đã gửi thẻ thành công! Vui lòng chờ Admin kiểm tra và duyệt gói.");
       closeModals();
       updateUI();
     }
@@ -604,68 +679,78 @@ LUẬT NGẦM BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):
       return true;
     }
 
-    function addMessage(sender, htmlContent) {
-      const box = document.getElementById("chatBox");
-      const div = document.createElement("div");
-      div.className = `msg ${sender}`;
-      div.innerHTML = htmlContent;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-      return div;
-    }
-
     async function sendMessage() {
       const input = document.getElementById("promptInput");
       const text = input.value.trim();
-      if (!text && !pendingImageBase64) return;
+      if (!text && !pendingImageDataUrl) return;
 
-      const isImageAction = pendingImageBase64 || text.toLowerCase().startsWith("tạo ảnh") || text.toLowerCase().startsWith("vẽ");
-      if (isImageAction && !checkImageQuota(true)) return;
+      const isDrawCommand = !pendingImageDataUrl && /(^\/anh|^\/image|tạo ảnh|vẽ|tạo hình|làm ảnh|cho ảnh|xin ảnh|tạo bức ảnh|vẽ bức tranh|generate image|draw)/i.test(text);
+      if ((pendingImageDataUrl || isDrawCommand) && !checkImageQuota(true)) return;
 
-      let userHtml = text ? `<div>${text}</div>` : "";
-      if (pendingImageBase64) {
-        userHtml += `<img src="data:${pendingImageMime};base64,${pendingImageBase64}">`;
+      const chat = chats.find(c => c.id === currentChatId);
+      if (chat.messages.length === 0) {
+        chat.title = text ? text.slice(0, 28) : "Giải bài / Xem ảnh";
       }
-      addMessage("user", userHtml);
 
-      const parts = [];
-      if (text) parts.push({ text: text });
-      if (pendingImageBase64) {
-        parts.push({ inline_data: { mime_type: pendingImageMime, data: pendingImageBase64 } });
-      }
+      const userMsgObj = {
+        role: "user",
+        content: text,
+        imageData: pendingImageDataUrl
+      };
+      chat.messages.push(userMsgObj);
+      saveChats();
+
+      let userHtml = text ? `<div>${text.replace(/\n/g, "<br>")}</div>` : "";
+      if (pendingImageDataUrl) userHtml += `<img src="${pendingImageDataUrl}">`;
+      appendDOMMessage("user", userHtml);
 
       input.value = "";
       clearPendingImage();
 
       const currentPlan = getUserPlan();
-      const loadingMsg = addMessage("ai", currentPlan === "FREE" ? "<i>Đợi tí...</i>" : "<i>Rainbow AI đang suy nghĩ...</i>");
+      const loadingMsg = appendDOMMessage("ai", currentPlan === "FREE" ? "<i>Đợi tí...</i>" : "<i>RAINBOW 🌈 đang xử lý...</i>");
 
       try {
-        if (!GEMINI_API_KEY || GEMINI_API_KEY === "DIEN_API_KEY_CUA_BAN_VAO_DAY") {
-          loadingMsg.innerHTML = "⚠️ Bạn chưa điền <b>GEMINI_API_KEY</b> vào code HTML nên mình chưa gọi AI thật được nhé!";
-          return;
-        }
-
-        const res = await fetch(`https://googleapis.com{GEMINI_API_KEY}`, {
+        const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            system_instruction: {
-              parts: [{ text: getSystemInstructionByPlan(currentPlan) }]
-            },
-            contents: [{ parts: parts }]
+            plan: currentPlan,
+            messages: chat.messages.slice(-20)
           })
         });
         const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Không nhận được phản hồi từ AI.";
-        loadingMsg.innerHTML = reply.replace(/\n/g, "<br>");
+        if (data.error) {
+          loadingMsg.innerHTML = "⚠️ " + data.error;
+          return;
+        }
+
+        let aiHtml = data.reply ? `<div>${data.reply.replace(/\n/g, "<br>")}</div>` : "";
+        if (data.imageUrl) {
+          aiHtml += `<img src="${data.imageUrl}" alt="RAINBOW vẽ ảnh">`;
+        }
+        loadingMsg.innerHTML = aiHtml;
+
+        chat.messages.push({
+          role: "assistant",
+          content: data.reply || "",
+          imageUrl: data.imageUrl || null
+        });
+        saveChats();
       } catch (err) {
-        loadingMsg.innerHTML = "❌ Lỗi kết nối tới Gemini API: " + err.message;
+        loadingMsg.innerHTML = "❌ Lỗi kết nối máy chủ: " + err.message;
       }
     }
 
     getUsersDB();
     updateUI();
+    if (chats.length === 0) {
+      createNewChat();
+    } else {
+      currentChatId = chats[0].id;
+      renderHistoryList();
+      renderCurrentChat();
+    }
   </script>
 </body>
 </html>
