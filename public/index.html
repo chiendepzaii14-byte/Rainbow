@@ -14,21 +14,28 @@
     * { box-sizing:border-box; scroll-behavior:smooth }
     body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 15% 0%,#25204a 0,transparent 38%),radial-gradient(ellipse at 100% 20%,#123c52 0,transparent 34%),var(--bg); color:var(--text); font-family:"Be Vietnam Pro",system-ui,sans-serif; }
     .app { max-width:980px; margin:auto; min-height:100vh; display:flex; flex-direction:column; padding:18px 18px 14px; }
-    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 4px 16px; border-bottom:1px solid #ffffff16; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 4px 16px; border-bottom:1px solid #ffffff16; flex-wrap:wrap }
     .brand { display:flex; align-items:center; gap:12px; }
     .logo { width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#fb7185,#fbbf24,#34d399,#60a5fa,#a78bfa);box-shadow:0 8px 26px #8b5cf644;transition:transform .25s ease }
     .logo:hover { transform:rotate(8deg) scale(1.05) }
     h1 { margin:0;font-size:21px;letter-spacing:.8px } .tagline { color:var(--muted);font-size:11px;margin-top:2px;letter-spacing:.6px }
+    .header-right { display:flex;align-items:center;gap:8px;flex-wrap:wrap }
     .status { display:flex;align-items:center;gap:6px;font-size:12px;color:#86efac;border:1px solid #86efac44;background:#86efac12;padding:6px 11px;border-radius:999px;white-space:nowrap }
     .dot { width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 2s infinite }
+    .auth-pill { display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#f8fafc;border:1px solid #a78bfa66;background:#a78bfa22;padding:6px 12px;border-radius:999px;cursor:pointer;font-family:inherit;transition:.15s }
+    .auth-pill:hover { background:#a78bfa38;border-color:#a78bfa }
+    .logout-btn { font-size:11px;color:#fca5a5;border:1px solid #ef444444;background:#ef444415;padding:6px 10px;border-radius:999px;cursor:pointer;font-family:inherit;transition:.15s }
+    .logout-btn:hover { background:#ef44442a }
     @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.85)} }
     @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
     main { flex:1; display:flex; flex-direction:column; width:100%; max-width:820px; margin:0 auto; }
-    .welcome { text-align:center;padding:38px 12px 22px;animation:fadeUp .35s ease }
+    .welcome { text-align:center;padding:34px 12px 20px;animation:fadeUp .35s ease }
     .rainbow { font-size:44px;filter:drop-shadow(0 5px 18px #a78bfa55) }
     .welcome h2 { margin:8px 0;font-size:clamp(23px,5vw,33px) }
     .welcome p { color:var(--muted);margin:0 auto;max-width:570px;line-height:1.7;font-size:14px }
-    .chips { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 22px;animation:fadeUp .45s ease }
+    .guest-banner { margin:14px auto 0;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px 14px;border-radius:12px;background:#fbbf2415;border:1px solid #fbbf2444;color:#fde68a;font-size:12px }
+    .guest-banner b { color:#fff;text-decoration:underline;cursor:pointer }
+    .chips { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 22px;animation:fadeUp .45s ease }
     .chip { text-align:left;border:1px solid var(--line);background:#ffffff08;color:var(--text);padding:14px 16px;border-radius:16px;cursor:pointer;font:inherit;transition:all .2s cubic-bezier(.22,1,.36,1) }
     .chip:hover { transform:translateY(-3px);border-color:#a78bfa99;background:#a78bfa16;box-shadow:0 10px 24px #0004 }
     .chip:active { transform:translateY(0) }
@@ -63,10 +70,11 @@
     .composer:focus-within { border-color:#a78bfa }
     .plus-btn { border:1px solid #3b4863;border-radius:50%;background:#1e293b;color:#f8fafc;width:40px;height:40px;font-size:24px;font-weight:500;line-height:1;cursor:pointer;display:grid;place-items:center;flex-shrink:0;transition:.2s }
     .plus-btn:hover { border-color:#a78bfa;background:#2a3852;transform:rotate(90deg) }
-    .plus-menu { display:none;position:absolute;left:10px;bottom:62px;background:#162038;border:1px solid #3b4863;border-radius:16px;padding:6px;min-width:225px;box-shadow:0 14px 36px #0009;z-index:20;animation:fadeUp .18s ease }
+    .plus-menu { display:none;position:absolute;left:10px;bottom:62px;background:#162038;border:1px solid #3b4863;border-radius:16px;padding:6px;min-width:235px;box-shadow:0 14px 36px #0009;z-index:20;animation:fadeUp .18s ease }
     .plus-menu.show { display:flex;flex-direction:column;gap:4px }
-    .menu-item { display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#edf2ff;padding:10px 12px;border-radius:11px;font:inherit;font-size:13px;cursor:pointer;transition:.15s }
+    .menu-item { display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;color:#edf2ff;padding:10px 12px;border-radius:11px;font:inherit;font-size:13px;cursor:pointer;transition:.15s }
     .menu-item:hover { background:#a78bfa24 }
+    .lock-tag { font-size:10px;background:#fbbf2422;color:#fde68a;border:1px solid #fbbf2444;padding:2px 6px;border-radius:6px }
     textarea { flex:1;resize:none;max-height:150px;min-height:40px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:14px;padding:8px 6px;line-height:1.5 }
     textarea::placeholder { color:#8290aa }
     .send { border:0;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#4f8cff);color:white;width:42px;height:42px;font-size:19px;cursor:pointer;flex-shrink:0;transition:transform .15s,opacity .15s }
@@ -76,7 +84,29 @@
     .clear { background:none;border:0;color:#c4b5fd;cursor:pointer;font:inherit }
     .clear:hover { text-decoration:underline }
     footer { text-align:center;color:#71809b;font-size:11px;padding:10px 0 4px }
-    @media(max-width:560px){.app{padding:12px 10px}.status{font-size:10px;padding:5px 9px}.welcome{padding:26px 6px 18px}.chips{gap:8px}.chip{padding:12px}.bubble{font-size:13.5px}}
+
+    /* Modal Đăng nhập Google */
+    .modal-backdrop { display:none;position:fixed;inset:0;background:rgba(5,8,18,.8);backdrop-filter:blur(6px);z-index:50;place-items:center;padding:16px }
+    .modal-backdrop.show { display:grid }
+    .modal { width:100%;max-width:410px;background:#111a2e;border:1px solid #3b4863;border-radius:22px;padding:24px;box-shadow:0 20px 50px #000a;animation:fadeUp .2s ease }
+    .modal-head { display:flex;justify-content:space-between;align-items:center;margin-bottom:8px }
+    .modal-head h3 { margin:0;font-size:18px;display:flex;align-items:center;gap:8px }
+    .close-modal { background:none;border:0;color:#9aa8c2;font-size:20px;cursor:pointer }
+    .modal-desc { color:#9aa8c2;font-size:13px;line-height:1.55;margin:0 0 14px }
+    .google-banner { display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:10px 14px;border-radius:12px;background:#ffffff;color:#0f172a;font-size:14px;font-weight:700;margin-bottom:14px }
+    .modal-tabs { display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0b1020;padding:4px;border-radius:12px;margin-bottom:14px }
+    .tab-btn { border:0;background:none;color:#9aa8c2;padding:8px;border-radius:9px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.15s }
+    .tab-btn.active { background:#24304a;color:#fff }
+    .field { margin-bottom:12px }
+    .field label { display:block;font-size:12px;color:#cbd5e1;margin-bottom:5px }
+    .field input { width:100%;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#0b1020;color:#fff;font:inherit;font-size:14px;outline:0 }
+    .field input:focus { border-color:#a78bfa }
+    .primary-btn { width:100%;padding:11px;border:0;border-radius:11px;background:linear-gradient(135deg,#8b5cf6,#4f8cff);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:8px }
+    .primary-btn:hover { opacity:.92 }
+    .auth-error { color:#fca5a5;font-size:12px;margin-bottom:8px;min-height:16px }
+    .guest-skip { width:100%;padding:9px;border:1px solid #334155;border-radius:12px;background:transparent;color:#9aa8c2;font:inherit;font-size:12px;cursor:pointer }
+    .guest-skip:hover { color:#fff;border-color:#64748b }
+    @media(max-width:560px){.app{padding:12px 10px}.status{font-size:10px;padding:5px 9px}.welcome{padding:24px 6px 16px}.chips{gap:8px}.chip{padding:12px}.bubble{font-size:13.5px}}
   </style>
 </head>
 <body>
@@ -86,7 +116,11 @@
       <div class="logo">🌈</div>
       <div><h1>RAINBOW AI</h1><div class="tagline">DEVELOPED BY LẬP TRÌNH VIÊN · YOUR AI</div></div>
     </div>
-    <div class="status"><span class="dot"></span> Sẵn sàng trò chuyện</div>
+    <div class="header-right">
+      <div class="status" id="quota-badge"><span class="dot"></span> Khách: còn 50/50 tin</div>
+      <button type="button" class="auth-pill" id="open-auth-btn">🔵 Đăng nhập Google</button>
+      <button type="button" class="logout-btn" id="logout-btn" hidden>Đăng xuất</button>
+    </div>
   </header>
 
   <main>
@@ -94,11 +128,15 @@
       <div class="rainbow">🌈</div>
       <h2>Xin chào! Mình là RAINBOW</h2>
       <p>Trợ lý AI thông minh được phát triển bởi <b>lập trình viên</b> — bấm dấu <b>+</b> bên dưới để tải ảnh giải bài tập hoặc vẽ hình theo yêu cầu.</p>
+      <div class="guest-banner" id="guest-banner">
+        <span>Chế độ <b>Đăng xuất</b>: tối đa 50 tin nhắn/ngày, chưa mở khóa Tạo ảnh AI & không lưu lịch sử.</span>
+        <b id="banner-login-link">Đăng nhập với Google ngay</b>
+      </div>
     </section>
 
     <section class="chips" id="chips">
       <button class="chip" data-prompt="Hãy phân tích chiến thuật và phong độ của một đội bóng lớn hiện nay."><b>⚽ Bóng đá</b><span>Chiến thuật, cầu thủ, câu lạc bộ và giải đấu</span></button>
-      <button class="chip" data-prompt="Tạo ảnh một chú voi con dễ thương đang ngủ dưới gốc cây lớn"><b>🎨 Tạo ảnh AI</b><span>Gõ "Tạo ảnh..." hoặc "Vẽ..." để RAINBOW vẽ ngay</span></button>
+      <button class="chip" data-prompt="Tạo ảnh một chú voi con dễ thương đang ngủ dưới gốc cây lớn"><b>🎨 Tạo ảnh AI</b><span id="chip-art-desc">Cần đăng nhập Google để mở khóa</span></button>
       <button class="chip" id="chip-upload"><b>📷 Giải bài tập qua ảnh</b><span>Bấm chọn ảnh đề bài để RAINBOW giải chi tiết</span></button>
       <button class="chip" data-prompt="Ai đã tạo ra bạn vậy?"><b>✨ Giới thiệu</b><span>Tìm hiểu về hệ thống RAINBOW AI</span></button>
     </section>
@@ -112,21 +150,57 @@
       </div>
       <form class="composer" id="form">
         <div class="plus-menu" id="plus-menu">
-          <button type="button" class="menu-item" id="menu-upload">📷 Tải ảnh lên để giải bài</button>
-          <button type="button" class="menu-item" id="menu-draw">🎨 Tạo ảnh AI mới</button>
+          <button type="button" class="menu-item" id="menu-upload"><span>📷 Tải ảnh lên để giải bài</span></button>
+          <button type="button" class="menu-item" id="menu-draw"><span>🎨 Tạo ảnh AI mới</span><span class="lock-tag" id="art-lock-tag">🔒 Cần đăng nhập</span></button>
         </div>
         <input type="file" id="file-input" accept="image/*" hidden>
         <button type="button" class="plus-btn" id="plus-btn" title="Thêm ảnh hoặc tính năng">+</button>
         <textarea id="prompt" rows="1" maxlength="8000" placeholder="Bấm + để thêm ảnh giải bài hoặc nhắn tin cho RAINBOW..." aria-label="Tin nhắn"></textarea>
         <button class="send" id="send" aria-label="Gửi tin nhắn">➤</button>
       </form>
-      <div class="tools"><span>Bấm dấu + để thêm ảnh giải bài · Gõ "Tạo ảnh + mô tả" để vẽ hình</span><button class="clear" id="clear">Xóa cuộc trò chuyện</button></div>
+      <div class="tools"><span id="mode-hint">Chế độ Khách (50 tin/ngày) · Đăng nhập Google để mở khóa Tạo ảnh & Lưu lịch sử</span><button class="clear" id="clear">Xóa cuộc trò chuyện</button></div>
     </div>
   </main>
   <footer>RAINBOW AI · Được phát triển bởi lập trình viên · Hãy kiểm chứng thông tin quan trọng.</footer>
 </div>
+
+<!-- Hộp thoại Đăng nhập Google -->
+<div class="modal-backdrop" id="auth-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🌈 Tài khoản RAINBOW AI</h3>
+      <button type="button" class="close-modal" id="close-modal">✕</button>
+    </div>
+    <div class="google-banner"><span>🔵</span> <span>Tiếp tục với Google (Gmail)</span></div>
+    <p class="modal-desc">Nhập địa chỉ <b>Gmail</b> và <b>mật khẩu riêng cho RAINBOW AI</b> để chat không giới hạn, mở khóa Tạo ảnh AI và lưu lịch sử trò chuyện.</p>
+
+    <div class="modal-tabs">
+      <button type="button" class="tab-btn active" id="tab-login">Đăng nhập</button>
+      <button type="button" class="tab-btn" id="tab-register">Tạo tài khoản mới</button>
+    </div>
+
+    <form id="auth-form">
+      <div class="field">
+        <label for="auth-email">Địa chỉ Gmail của bạn</label>
+        <input type="email" id="auth-email" placeholder="ví dụ: tenban@gmail.com" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="auth-pass">Mật khẩu RAINBOW AI</label>
+        <input type="password" id="auth-pass" placeholder="Nhập mật khẩu (tối thiểu 4 ký tự)" autocomplete="current-password" required>
+      </div>
+      <div class="auth-error" id="auth-error"></div>
+      <button type="submit" class="primary-btn" id="auth-submit-btn">Đăng nhập với Google</button>
+      <button type="button" class="guest-skip" id="guest-skip-btn">Tiếp tục ở trạng thái Đăng xuất (50 tin/ngày, không tạo ảnh)</button>
+    </form>
+  </div>
+</div>
+
 <script>
-  const STORAGE_KEY = "rainbow_ai_history_v2";
+  const USERS_KEY = "rainbow_ai_google_users_v1";
+  const CURRENT_USER_KEY = "rainbow_ai_current_google_v1";
+  const GUEST_QUOTA_KEY = "rainbow_ai_guest_quota_v2";
+  const GUEST_DAILY_LIMIT = 50;
+
   const chat = document.getElementById("chat");
   const form = document.getElementById("form");
   const promptBox = document.getElementById("prompt");
@@ -140,8 +214,134 @@
   const previewImg = document.getElementById("preview-img");
   const removeImgBtn = document.getElementById("remove-img");
 
+  const quotaBadge = document.getElementById("quota-badge");
+  const openAuthBtn = document.getElementById("open-auth-btn");
+  const logoutBtn = document.getElementById("logout-btn");
+  const guestBanner = document.getElementById("guest-banner");
+  const modeHint = document.getElementById("mode-hint");
+  const artLockTag = document.getElementById("art-lock-tag");
+  const chipArtDesc = document.getElementById("chip-art-desc");
+
+  const authModal = document.getElementById("auth-modal");
+  const authForm = document.getElementById("auth-form");
+  const authEmailInput = document.getElementById("auth-email");
+  const authPassInput = document.getElementById("auth-pass");
+  const authError = document.getElementById("auth-error");
+  const authSubmitBtn = document.getElementById("auth-submit-btn");
+  const tabLogin = document.getElementById("tab-login");
+  const tabRegister = document.getElementById("tab-register");
+
+  let authMode = "login";
+  let currentUser = localStorage.getItem(CURRENT_USER_KEY) || "";
   let messages = [];
   let pendingImageData = "";
+
+  function getTodayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function getGuestUsed() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(GUEST_QUOTA_KEY) || "{}");
+      if (raw.date === getTodayStr()) return Number(raw.count || 0);
+    } catch (_) {}
+    return 0;
+  }
+
+  function incrementGuestUsed() {
+    const next = getGuestUsed() + 1;
+    localStorage.setItem(GUEST_QUOTA_KEY, JSON.stringify({ date: getTodayStr(), count: next }));
+    updateAuthUI();
+  }
+
+  function getHistoryKey(email) {
+    return `rainbow_ai_chat_google_${email.toLowerCase()}`;
+  }
+
+  function updateAuthUI() {
+    if (currentUser) {
+      quotaBadge.innerHTML = `<span class="dot"></span> Đã mở khóa Tạo ảnh & Không giới hạn`;
+      openAuthBtn.textContent = `🔵 ${currentUser}`;
+      logoutBtn.hidden = false;
+      guestBanner.style.display = "none";
+      artLockTag.style.display = "none";
+      chipArtDesc.textContent = `Gõ "Tạo ảnh..." hoặc "Vẽ..." để RAINBOW vẽ ngay`;
+      modeHint.textContent = `Đã đăng nhập Google (${currentUser}) · Tự động lưu lịch sử trò chuyện`;
+    } else {
+      const left = Math.max(0, GUEST_DAILY_LIMIT - getGuestUsed());
+      quotaBadge.innerHTML = `<span class="dot"></span> Khách: còn ${left}/${GUEST_DAILY_LIMIT} tin`;
+      openAuthBtn.textContent = `🔵 Đăng nhập Google`;
+      logoutBtn.hidden = true;
+      guestBanner.style.display = "inline-flex";
+      artLockTag.style.display = "inline-block";
+      chipArtDesc.textContent = `Cần đăng nhập Google để mở khóa`;
+      modeHint.textContent = `Trạng thái Đăng xuất (còn ${left} tin/ngày, khóa Tạo ảnh) · Đăng nhập Google để mở khóa`;
+    }
+  }
+
+  function openAuthModal(mode = "login", warningText = "") {
+    authMode = mode;
+    authError.textContent = warningText;
+    authEmailInput.value = "";
+    authPassInput.value = "";
+    if (mode === "login") {
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      authSubmitBtn.textContent = "Đăng nhập với Google";
+    } else {
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      authSubmitBtn.textContent = "Tạo tài khoản & Đăng nhập";
+    }
+    authModal.classList.add("show");
+    authEmailInput.focus();
+  }
+
+  function closeAuthModal() {
+    authModal.classList.remove("show");
+  }
+
+  function loadUserHistory() {
+    messages = [];
+    chat.replaceChildren();
+    clearPendingImage();
+
+    if (!currentUser) {
+      welcome.hidden = false;
+      chips.hidden = false;
+      return;
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(getHistoryKey(currentUser)) || "[]");
+      if (Array.isArray(saved) && saved.length) {
+        messages = saved;
+        welcome.hidden = true;
+        chips.hidden = true;
+        for (const m of messages) {
+          addMessage(m.role, m.content, "", m.role === "assistant", m.imageUrl || "");
+        }
+      } else {
+        welcome.hidden = false;
+        chips.hidden = false;
+      }
+    } catch (_) {
+      welcome.hidden = false;
+      chips.hidden = false;
+    }
+  }
+
+  function saveUserHistory() {
+    if (!currentUser) return;
+    try {
+      const slim = messages.slice(-50).map((m) => ({
+        role: m.role,
+        content: m.content,
+        imageUrl: m.imageUrl || ""
+      }));
+      localStorage.setItem(getHistoryKey(currentUser), JSON.stringify(slim));
+    } catch (_) {}
+  }
 
   function formatText(raw) {
     const escaped = raw
@@ -276,31 +476,6 @@
     bubble.scrollIntoView({ behavior: "smooth", block: "end" });
   }
 
-  function saveHistory() {
-    try {
-      const slim = messages.slice(-24).map((m) => ({
-        role: m.role,
-        content: m.content,
-        imageUrl: m.imageUrl || ""
-      }));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
-    } catch (_) {}
-  }
-
-  function loadHistory() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      if (Array.isArray(saved) && saved.length) {
-        messages = saved;
-        welcome.hidden = true;
-        chips.hidden = true;
-        for (const m of messages) {
-          addMessage(m.role, m.content, "", m.role === "assistant", m.imageUrl || "");
-        }
-      }
-    } catch (_) {}
-  }
-
   function clearPendingImage() {
     pendingImageData = "";
     fileInput.value = "";
@@ -313,12 +488,26 @@
     const attachedImg = pendingImageData;
     if ((!clean && !attachedImg) || sendBtn.disabled) return;
 
+    const isDrawCmd = !attachedImg && /(^\/anh|^\/image|tạo ảnh|vẽ|tạo hình|làm ảnh|cho ảnh|xin ảnh|tạo bức ảnh|vẽ bức tranh|generate image|draw)/i.test(clean);
+
+    // Khóa Tạo ảnh AI khi chưa đăng nhập
+    if (!currentUser && isDrawCmd) {
+      openAuthModal("login", "Tính năng Tạo ảnh AI chỉ dành cho tài khoản đã đăng nhập Google!");
+      return;
+    }
+
+    // Giới hạn 50 tin nhắn/ngày khi ở trạng thái Đăng xuất
+    if (!currentUser && getGuestUsed() >= GUEST_DAILY_LIMIT) {
+      openAuthModal("register", "Bạn đã dùng hết 50 tin nhắn miễn phí hôm nay. Hãy đăng nhập Google để tiếp tục!");
+      return;
+    }
+
     const displayText = clean || "Hãy xem và giải nội dung trong hình ảnh này giúp mình.";
     welcome.hidden = true;
     chips.hidden = true;
     addMessage("user", displayText, "", false, "", attachedImg);
     messages.push({ role: "user", content: displayText, imageData: attachedImg || undefined });
-    saveHistory();
+    saveUserHistory();
 
     promptBox.value = "";
     promptBox.style.height = "40px";
@@ -334,6 +523,8 @@
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Không thể kết nối AI.");
+
+      if (!currentUser) incrementGuestUsed();
 
       bubble.parentElement.parentElement.classList.remove("typing");
       await typeEffect(bubble, data.reply);
@@ -357,7 +548,7 @@
       }
 
       messages.push({ role: "assistant", content: data.reply, imageUrl: data.imageUrl || "" });
-      saveHistory();
+      saveUserHistory();
     } catch (err) {
       bubble.textContent = "Ôi, mình chưa kết nối được: " + err.message;
       bubble.parentElement.parentElement.classList.remove("typing");
@@ -367,6 +558,68 @@
       promptBox.focus();
     }
   }
+
+  openAuthBtn.addEventListener("click", () => {
+    if (!currentUser) openAuthModal("login");
+  });
+  document.getElementById("banner-login-link").addEventListener("click", () => openAuthModal("login"));
+  document.getElementById("close-modal").addEventListener("click", closeAuthModal);
+  document.getElementById("guest-skip-btn").addEventListener("click", closeAuthModal);
+  authModal.addEventListener("click", (e) => {
+    if (e.target === authModal) closeAuthModal();
+  });
+
+  tabLogin.addEventListener("click", () => openAuthModal("login"));
+  tabRegister.addEventListener("click", () => openAuthModal("register"));
+
+  authForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = authEmailInput.value.trim().toLowerCase();
+    const pass = authPassInput.value;
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      authError.textContent = "Hãy nhập đúng định dạng Gmail (ví dụ: tenban@gmail.com).";
+      return;
+    }
+    if (pass.length < 4) {
+      authError.textContent = "Mật khẩu cần tối thiểu 4 ký tự.";
+      return;
+    }
+
+    let db = {};
+    try { db = JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch (_) {}
+
+    if (authMode === "register") {
+      if (db[email]) {
+        authError.textContent = "Gmail này đã được đăng ký rồi, hãy bấm sang tab 'Đăng nhập'!";
+        return;
+      }
+      db[email] = pass;
+      localStorage.setItem(USERS_KEY, JSON.stringify(db));
+    } else {
+      if (!db[email]) {
+        authError.textContent = "Chưa thấy Gmail này. Nếu lần đầu dùng, hãy bấm 'Tạo tài khoản mới'!";
+        return;
+      }
+      if (db[email] !== pass) {
+        authError.textContent = "Sai mật khẩu rồi, hãy nhập lại nhé!";
+        return;
+      }
+    }
+
+    currentUser = email;
+    localStorage.setItem(CURRENT_USER_KEY, email);
+    closeAuthModal();
+    updateAuthUI();
+    loadUserHistory();
+  });
+
+  logoutBtn.addEventListener("click", () => {
+    currentUser = "";
+    localStorage.removeItem(CURRENT_USER_KEY);
+    updateAuthUI();
+    loadUserHistory();
+  });
 
   plusBtn.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -380,6 +633,10 @@
   });
   document.getElementById("menu-draw").addEventListener("click", () => {
     plusMenu.classList.remove("show");
+    if (!currentUser) {
+      openAuthModal("login", "Hãy đăng nhập bằng Google để mở khóa tính năng Tạo ảnh AI!");
+      return;
+    }
     promptBox.value = "Tạo ảnh ";
     promptBox.focus();
   });
@@ -419,14 +676,15 @@
   );
   document.getElementById("clear").addEventListener("click", () => {
     messages = [];
-    localStorage.removeItem(STORAGE_KEY);
+    if (currentUser) localStorage.removeItem(getHistoryKey(currentUser));
     clearPendingImage();
     chat.replaceChildren();
     welcome.hidden = false;
     chips.hidden = false;
   });
 
-  loadHistory();
+  updateAuthUI();
+  loadUserHistory();
 </script>
 </body>
 </html>
