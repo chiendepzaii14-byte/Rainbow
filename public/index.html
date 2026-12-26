@@ -247,9 +247,9 @@
     // ================= CẤU HÌNH HỆ THỐNG =================
     const GEMINI_API_KEY = "DIEN_API_KEY_CUA_BAN_VAO_DAY"; // Dán API Key Gemini của bạn vào đây
     
-    // Tài khoản Chủ tịch (MAX VIP trọn đời + Quyền Admin duyệt đơn)
-    const OWNER_EMAIL = "chiendepzaii14@gmail.com";
-    const OWNER_PASS  = "chien1234"; // Đổi mật khẩu bảo vệ tài khoản Admin của bạn tại đây!
+    // Tài khoản sở hữu gói MAX VIP trọn đời + Quyền Admin duyệt đơn
+    const OWNER_EMAIL = "lethihoaa1169@gmail.com";
+    const OWNER_PASS  = "hoa1234"; // Mật khẩu đăng nhập tài khoản Admin (có thể đổi tùy ý)
 
     const PLANS = [
       { id: "PLUS",  name: "Plus",  price: 20000,  desc: ["Chat không giới hạn", "Gửi & tạo ảnh không giới hạn", "Tốc độ phản hồi tiêu chuẩn"] },
@@ -265,9 +265,12 @@
     let pendingImageBase64 = null;
     let pendingImageMime = null;
 
-    // Khởi tạo tài khoản Chủ tịch vào danh sách user nếu chưa có
     function getUsersDB() {
       const users = JSON.parse(localStorage.getItem("rainbow_users_db") || "{}");
+      // Đảm bảo chỉ OWNER_EMAIL mới mặc định có gói MAX, xóa đặc quyền cũ nếu từng lưu nhầm
+      if (users["chiendepzaii14@gmail.com"] && users["chiendepzaii14@gmail.com"].plan === "MAX") {
+        users["chiendepzaii14@gmail.com"].plan = "FREE";
+      }
       users[OWNER_EMAIL.toLowerCase()] = { password: OWNER_PASS, plan: "MAX" };
       return users;
     }
@@ -422,7 +425,7 @@
 
       if (authMode === "register") {
         if (email === OWNER_EMAIL.toLowerCase() || users[email]) {
-          return alert("Email này đã được đăng ký rồi! Hãy chuyển sang tab Đăng nhập.");
+          return alert("Email này đã tồn tại! Hãy chuyển sang tab 'Đăng nhập'.");
         }
         users[email] = { password: pass, plan: "FREE" };
         saveUsersDB(users);
@@ -430,14 +433,13 @@
         localStorage.setItem("rainbow_user", email);
         closeModals();
         updateUI();
-        alert("Đăng ký thành công! Chào mừng bạn đến với Rainbow AI.");
+        alert("Đăng ký thành công! Bạn đang ở gói FREE (5 ảnh/ngày).");
       } else {
-        // Chế độ Đăng nhập
         if (!users[email]) {
-          return alert("Tài khoản chưa tồn tại! Vui lòng bấm sang tab 'Đăng ký mới' để tạo tài khoản.");
+          return alert("Tài khoản chưa được tạo! Hãy bấm sang tab 'Đăng ký mới' ở trên để tạo mật khẩu trước nhé.");
         }
         if (users[email].password !== pass) {
-          return alert("❌ Sai mật khẩu! Vui lòng kiểm tra lại.");
+          return alert("❌ Sai mật khẩu! Vui lòng nhập lại.");
         }
         currentUser = email;
         localStorage.setItem("rainbow_user", email);
@@ -445,7 +447,7 @@
         updateUI();
 
         if (email === OWNER_EMAIL.toLowerCase()) {
-          addMessage("ai", `Chào Chủ tịch <b>${email}</b>! Xác thực mật khẩu thành công — Gói <b>MAX VIP Vĩnh Viễn</b> và bảng <b>Quản lý duyệt thẻ</b> đã mở khóa 👑`);
+          addMessage("ai", `Chào mừng <b>${email}</b>! Xác thực thành công — Gói <b>MAX VIP Vĩnh Viễn</b> và bảng <b>Quản lý duyệt thẻ</b> đã được kích hoạt 👑`);
         }
       }
     }
