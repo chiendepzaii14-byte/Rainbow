@@ -48,6 +48,8 @@
     .img-box { position:relative;display:inline-block;margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid #ffffff22;max-width:100%;width:380px;background:#0b1020 }
     .img-box img { display:block;width:100%;height:auto;margin-bottom:-28px }
     .img-watermark { position:absolute;right:8px;bottom:8px;background:rgba(11,16,32,.86);backdrop-filter:blur(6px);color:#f8fafc;font-size:11px;font-weight:700;letter-spacing:.6px;padding:4px 10px;border-radius:999px;border:1px solid #a78bfa66;box-shadow:0 4px 12px #0006 }
+    .retry-img-btn { display:inline-block;margin-top:8px;padding:6px 12px;border-radius:10px;background:#1e293b;border:1px solid #475569;color:#e2e8f0;font-size:12px;cursor:pointer;font-family:inherit;transition:.15s }
+    .retry-img-btn:hover { border-color:#a78bfa;background:#283548 }
     .copy-btn { align-self:flex-start;background:none;border:0;color:#8290aa;font-size:11px;cursor:pointer;padding:2px 6px;border-radius:6px;font-family:inherit;transition:.15s }
     .copy-btn:hover { color:#edf2ff;background:#ffffff10 }
     .typing { color:var(--muted);font-style:italic }
@@ -198,7 +200,23 @@
     mark.textContent = "🌈 RAINBOW AI";
 
     box.append(img, mark);
-    bubble.append(document.createElement("br"), box);
+
+    const retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.className = "retry-img-btn";
+    retryBtn.textContent = "🔄 Vẽ lại ảnh (nếu máy chủ đang bận)";
+    retryBtn.onclick = () => {
+      retryBtn.textContent = "⏳ Đang vẽ lại...";
+      const newSeed = Math.floor(Math.random() * 9999999);
+      const updatedUrl = imageUrl.replace(/seed=\d+/, `seed=${newSeed}`);
+      img.src = updatedUrl;
+      img.onload = () => {
+        retryBtn.textContent = "🔄 Vẽ lại ảnh (nếu máy chủ đang bận)";
+        box.scrollIntoView({ behavior: "smooth", block: "end" });
+      };
+    };
+
+    bubble.append(document.createElement("br"), box, document.createElement("br"), retryBtn);
   }
 
   function addMessage(role, text, extraClass = "", withCopy = false, genImageUrl = "", userImageData = "") {
