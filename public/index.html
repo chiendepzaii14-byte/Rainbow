@@ -3,110 +3,146 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1020">
+  <meta name="theme-color" content="#070b16">
   <meta name="description" content="RAINBOW AI – được phát triển bởi lập trình viên.">
   <title>RAINBOW AI 🌈</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root { color-scheme: dark; --bg:#0b1020; --panel:#111a2e; --muted:#9aa8c2; --line:#26334d; --text:#edf2ff; --purple:#a78bfa; }
+    :root { color-scheme: dark; --bg:#070b16; --panel:#0f172a; --muted:#94a3b8; --line:#1e293b; --text:#f1f5f9; --purple:#a78bfa; }
     * { box-sizing:border-box; scroll-behavior:smooth }
-    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 15% 0%,#25204a 0,transparent 38%),radial-gradient(ellipse at 100% 20%,#123c52 0,transparent 34%),var(--bg); color:var(--text); font-family:"Be Vietnam Pro",system-ui,sans-serif; }
-    .app { max-width:980px; margin:auto; min-height:100vh; display:flex; flex-direction:column; padding:18px 18px 14px; }
-    header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 4px 16px; border-bottom:1px solid #ffffff16; flex-wrap:wrap }
+    body { margin:0; min-height:100vh; background:radial-gradient(circle at 12% 0%,#2e106555 0,transparent 42%),radial-gradient(circle at 92% 15%,#0c4a6e66 0,transparent 38%),radial-gradient(circle at 50% 100%,#1e1b4b44 0,transparent 45%),var(--bg); color:var(--text); font-family:"Be Vietnam Pro",system-ui,sans-serif; }
+    .app { max-width:1020px; margin:auto; min-height:100vh; display:flex; flex-direction:column; padding:16px 18px 14px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 6px 16px; border-bottom:1px solid #ffffff14; flex-wrap:wrap }
     .brand { display:flex; align-items:center; gap:12px; }
-    .logo { width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#fb7185,#fbbf24,#34d399,#60a5fa,#a78bfa);box-shadow:0 8px 26px #8b5cf644;transition:transform .25s ease }
-    .logo:hover { transform:rotate(8deg) scale(1.05) }
-    h1 { margin:0;font-size:21px;letter-spacing:.8px } .tagline { color:var(--muted);font-size:11px;margin-top:2px;letter-spacing:.6px }
+    .logo { width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:25px;background:linear-gradient(135deg,#fb7185,#fbbf24,#34d399,#60a5fa,#a78bfa);box-shadow:0 8px 28px #8b5cf655;transition:transform .25s ease }
+    .logo:hover { transform:rotate(8deg) scale(1.06) }
+    h1 { margin:0;font-size:21px;letter-spacing:.8px;background:linear-gradient(90deg,#fff,#e2e8f0);-webkit-background-clip:text;-webkit-text-fill-color:transparent }
+    .tagline { color:var(--muted);font-size:11px;margin-top:2px;letter-spacing:.6px }
     .header-right { display:flex;align-items:center;gap:8px;flex-wrap:wrap }
-    .status { display:flex;align-items:center;gap:6px;font-size:12px;color:#86efac;border:1px solid #86efac44;background:#86efac12;padding:6px 11px;border-radius:999px;white-space:nowrap }
+    .status { display:flex;align-items:center;gap:6px;font-size:12px;color:#86efac;border:1px solid #86efac33;background:#86efac10;padding:6px 11px;border-radius:999px;white-space:nowrap }
     .dot { width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 2s infinite }
+
+    /* Huy hiệu các gói */
+    .plan-btn { display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;font-family:inherit;transition:.2s;border:1px solid #ffffff26;background:#1e293b;color:#f8fafc }
+    .plan-btn:hover { transform:translateY(-1px);filter:brightness(1.1) }
+    .plan-free { border-color:#64748b66;background:#1e293b;color:#cbd5e1 }
+    .plan-plus { border-color:#34d39988;background:linear-gradient(135deg,#064e3b,#047857);color:#a7f3d0 }
+    .plan-pro { border-color:#a78bfa88;background:linear-gradient(135deg,#4c1d95,#6d28d9);color:#ede9fe }
+    .plan-super { border-color:#fb923c88;background:linear-gradient(135deg,#7c2d12,#ea580c);color:#ffedd5 }
+    .plan-max { border-color:#fbbf24;background:linear-gradient(135deg,#78350f,#d97706,#fbbf24);color:#fffbeb;box-shadow:0 0 18px #f59e0b55 }
+
     .auth-pill { display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#f8fafc;border:1px solid #a78bfa66;background:#a78bfa22;padding:6px 12px;border-radius:999px;cursor:pointer;font-family:inherit;transition:.15s }
     .auth-pill:hover { background:#a78bfa38;border-color:#a78bfa }
     .logout-btn { font-size:11px;color:#fca5a5;border:1px solid #ef444444;background:#ef444415;padding:6px 10px;border-radius:999px;cursor:pointer;font-family:inherit;transition:.15s }
     .logout-btn:hover { background:#ef44442a }
     @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.85)} }
     @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
-    main { flex:1; display:flex; flex-direction:column; width:100%; max-width:820px; margin:0 auto; }
+    main { flex:1; display:flex; flex-direction:column; width:100%; max-width:840px; margin:0 auto; }
     .welcome { text-align:center;padding:34px 12px 20px;animation:fadeUp .35s ease }
-    .rainbow { font-size:44px;filter:drop-shadow(0 5px 18px #a78bfa55) }
-    .welcome h2 { margin:8px 0;font-size:clamp(23px,5vw,33px) }
-    .welcome p { color:var(--muted);margin:0 auto;max-width:570px;line-height:1.7;font-size:14px }
+    .rainbow { font-size:46px;filter:drop-shadow(0 6px 20px #a78bfa66) }
+    .welcome h2 { margin:8px 0;font-size:clamp(24px,5vw,34px);font-weight:800 }
+    .welcome p { color:var(--muted);margin:0 auto;max-width:580px;line-height:1.7;font-size:14px }
     .guest-banner { margin:14px auto 0;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px 14px;border-radius:12px;background:#fbbf2415;border:1px solid #fbbf2444;color:#fde68a;font-size:12px }
     .guest-banner b { color:#fff;text-decoration:underline;cursor:pointer }
-    .chips { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 22px;animation:fadeUp .45s ease }
-    .chip { text-align:left;border:1px solid var(--line);background:#ffffff08;color:var(--text);padding:14px 16px;border-radius:16px;cursor:pointer;font:inherit;transition:all .2s cubic-bezier(.22,1,.36,1) }
-    .chip:hover { transform:translateY(-3px);border-color:#a78bfa99;background:#a78bfa16;box-shadow:0 10px 24px #0004 }
+    .chips { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 22px;animation:fadeUp .45s ease }
+    .chip { text-align:left;border:1px solid #1e293b;background:linear-gradient(180deg,#0f172acc,#0b1120cc);backdrop-filter:blur(8px);color:var(--text);padding:15px 17px;border-radius:18px;cursor:pointer;font:inherit;transition:all .22s cubic-bezier(.22,1,.36,1) }
+    .chip:hover { transform:translateY(-3px);border-color:#a78bfa88;background:#1e1b4b66;box-shadow:0 12px 28px #0006 }
     .chip:active { transform:translateY(0) }
     .chip b { display:block;margin:0 0 4px;font-size:14px }.chip span { color:var(--muted);font-size:12px;line-height:1.5 }
     #chat { display:flex;flex-direction:column;gap:16px;padding:10px 0 22px; }
     .msg { display:flex;gap:10px;align-items:flex-start;max-width:100%;animation:fadeUp .25s ease }
     .msg.user { flex-direction:row-reverse }
-    .avatar { flex:0 0 34px;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:#a78bfa22;border:1px solid #a78bfa44 }
+    .avatar { flex:0 0 35px;width:35px;height:35px;border-radius:12px;display:grid;place-items:center;background:#a78bfa22;border:1px solid #a78bfa44 }
     .user .avatar { background:#38bdf822;border-color:#38bdf844 }
-    .bubble-wrap { display:flex;flex-direction:column;max-width:min(760px,calc(100% - 45px));gap:4px }
+    .bubble-wrap { display:flex;flex-direction:column;max-width:min(760px,calc(100% - 46px));gap:4px }
     .user .bubble-wrap { align-items:flex-end }
-    .bubble { padding:12px 16px;border:1px solid var(--line);background:#111a2e;border-radius:4px 16px 16px 16px;line-height:1.72;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere }
-    .user .bubble { background:#24304a;border-radius:16px 4px 16px 16px }
+    .bubble { padding:13px 17px;border:1px solid #1e293b;background:#0f172ae6;border-radius:4px 18px 18px 18px;line-height:1.72;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 4px 16px #0003 }
+    .user .bubble { background:linear-gradient(135deg,#1e293b,#27354f);border-color:#334155;border-radius:18px 4px 18px 18px }
     .bubble strong { color:#fff;font-weight:700 }
-    .bubble code { background:#0b1020;padding:2px 6px;border-radius:6px;font-family:monospace;font-size:13px;color:#c4b5fd }
+    .bubble code { background:#070b16;padding:2px 6px;border-radius:6px;font-family:monospace;font-size:13px;color:#c4b5fd }
     .user-img { display:block;max-width:100%;width:260px;border-radius:12px;margin-top:8px;border:1px solid #ffffff28 }
-    .img-box { position:relative;display:inline-block;margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid #ffffff22;max-width:100%;width:380px;background:#0b1020 }
+    .img-box { position:relative;display:inline-block;margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid #ffffff22;max-width:100%;width:380px;background:#070b16 }
     .img-box img { display:block;width:100%;height:auto;margin-bottom:-28px }
-    .img-watermark { position:absolute;right:8px;bottom:8px;background:rgba(11,16,32,.86);backdrop-filter:blur(6px);color:#f8fafc;font-size:11px;font-weight:700;letter-spacing:.6px;padding:4px 10px;border-radius:999px;border:1px solid #a78bfa66;box-shadow:0 4px 12px #0006 }
+    .img-watermark { position:absolute;right:8px;bottom:8px;background:rgba(7,11,22,.88);backdrop-filter:blur(6px);color:#f8fafc;font-size:11px;font-weight:700;letter-spacing:.6px;padding:4px 10px;border-radius:999px;border:1px solid #a78bfa66;box-shadow:0 4px 12px #0006 }
     .retry-img-btn { display:inline-block;margin-top:8px;padding:6px 12px;border-radius:10px;background:#1e293b;border:1px solid #475569;color:#e2e8f0;font-size:12px;cursor:pointer;font-family:inherit;transition:.15s }
     .retry-img-btn:hover { border-color:#a78bfa;background:#283548 }
     .copy-btn { align-self:flex-start;background:none;border:0;color:#8290aa;font-size:11px;cursor:pointer;padding:2px 6px;border-radius:6px;font-family:inherit;transition:.15s }
     .copy-btn:hover { color:#edf2ff;background:#ffffff10 }
     .typing { color:var(--muted);font-style:italic }
     .composer-wrap { position:sticky;bottom:0;padding:12px 0 4px;background:linear-gradient(transparent,var(--bg) 25%); }
-    .preview-bar { display:none;align-items:center;gap:10px;padding:8px 12px;margin-bottom:8px;border-radius:14px;background:#162038;border:1px solid #334155 }
+    .preview-bar { display:none;align-items:center;gap:10px;padding:8px 12px;margin-bottom:8px;border-radius:14px;background:#0f172a;border:1px solid #334155 }
     .preview-bar.show { display:flex }
     .preview-bar img { width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid #ffffff22 }
     .preview-bar span { flex:1;font-size:12px;color:#cbd5e1 }
     .remove-img { background:#ef444422;border:1px solid #ef444455;color:#fca5a5;border-radius:8px;padding:4px 9px;font-size:11px;cursor:pointer;font-family:inherit }
-    .composer { position:relative;display:flex;gap:8px;align-items:flex-end;padding:9px 10px;border:1px solid #475569;border-radius:20px;background:#111a2ef2;backdrop-filter:blur(10px);box-shadow:0 12px 36px #0006;transition:border-color .2s }
+    .composer { position:relative;display:flex;gap:8px;align-items:flex-end;padding:9px 10px;border:1px solid #334155;border-radius:22px;background:#0f172af2;backdrop-filter:blur(12px);box-shadow:0 12px 36px #0007;transition:border-color .2s }
     .composer:focus-within { border-color:#a78bfa }
-    .plus-btn { border:1px solid #3b4863;border-radius:50%;background:#1e293b;color:#f8fafc;width:40px;height:40px;font-size:24px;font-weight:500;line-height:1;cursor:pointer;display:grid;place-items:center;flex-shrink:0;transition:.2s }
+    .plus-btn { border:1px solid #334155;border-radius:50%;background:#1e293b;color:#f8fafc;width:40px;height:40px;font-size:24px;font-weight:500;line-height:1;cursor:pointer;display:grid;place-items:center;flex-shrink:0;transition:.2s }
     .plus-btn:hover { border-color:#a78bfa;background:#2a3852;transform:rotate(90deg) }
-    .plus-menu { display:none;position:absolute;left:10px;bottom:62px;background:#162038;border:1px solid #3b4863;border-radius:16px;padding:6px;min-width:235px;box-shadow:0 14px 36px #0009;z-index:20;animation:fadeUp .18s ease }
+    .plus-menu { display:none;position:absolute;left:10px;bottom:62px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:6px;min-width:245px;box-shadow:0 14px 36px #000a;z-index:20;animation:fadeUp .18s ease }
     .plus-menu.show { display:flex;flex-direction:column;gap:4px }
     .menu-item { display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;color:#edf2ff;padding:10px 12px;border-radius:11px;font:inherit;font-size:13px;cursor:pointer;transition:.15s }
     .menu-item:hover { background:#a78bfa24 }
     .lock-tag { font-size:10px;background:#fbbf2422;color:#fde68a;border:1px solid #fbbf2444;padding:2px 6px;border-radius:6px }
     textarea { flex:1;resize:none;max-height:150px;min-height:40px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:14px;padding:8px 6px;line-height:1.5 }
-    textarea::placeholder { color:#8290aa }
+    textarea::placeholder { color:#64748b }
     .send { border:0;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#4f8cff);color:white;width:42px;height:42px;font-size:19px;cursor:pointer;flex-shrink:0;transition:transform .15s,opacity .15s }
     .send:hover:not(:disabled) { transform:scale(1.05) }
     .send:disabled { opacity:.45;cursor:not-allowed }
     .tools { display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;padding:8px 5px }
     .clear { background:none;border:0;color:#c4b5fd;cursor:pointer;font:inherit }
     .clear:hover { text-decoration:underline }
-    footer { text-align:center;color:#71809b;font-size:11px;padding:10px 0 4px }
+    footer { text-align:center;color:#64748b;font-size:11px;padding:10px 0 4px }
 
-    /* Modal Đăng nhập Google */
-    .modal-backdrop { display:none;position:fixed;inset:0;background:rgba(5,8,18,.8);backdrop-filter:blur(6px);z-index:50;place-items:center;padding:16px }
+    /* Modal chung */
+    .modal-backdrop { display:none;position:fixed;inset:0;background:rgba(4,7,15,.84);backdrop-filter:blur(8px);z-index:50;place-items:center;padding:16px;overflow-y:auto }
     .modal-backdrop.show { display:grid }
-    .modal { width:100%;max-width:410px;background:#111a2e;border:1px solid #3b4863;border-radius:22px;padding:24px;box-shadow:0 20px 50px #000a;animation:fadeUp .2s ease }
+    .modal { width:100%;max-width:410px;background:#0f172a;border:1px solid #334155;border-radius:24px;padding:24px;box-shadow:0 24px 60px #000b;animation:fadeUp .2s ease }
+    .modal.wide { max-width:860px }
     .modal-head { display:flex;justify-content:space-between;align-items:center;margin-bottom:8px }
-    .modal-head h3 { margin:0;font-size:18px;display:flex;align-items:center;gap:8px }
-    .close-modal { background:none;border:0;color:#9aa8c2;font-size:20px;cursor:pointer }
-    .modal-desc { color:#9aa8c2;font-size:13px;line-height:1.55;margin:0 0 14px }
+    .modal-head h3 { margin:0;font-size:19px;display:flex;align-items:center;gap:8px }
+    .close-modal { background:none;border:0;color:#94a3b8;font-size:22px;cursor:pointer }
+    .modal-desc { color:#94a3b8;font-size:13px;line-height:1.55;margin:0 0 16px }
     .google-banner { display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:10px 14px;border-radius:12px;background:#ffffff;color:#0f172a;font-size:14px;font-weight:700;margin-bottom:14px }
-    .modal-tabs { display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0b1020;padding:4px;border-radius:12px;margin-bottom:14px }
-    .tab-btn { border:0;background:none;color:#9aa8c2;padding:8px;border-radius:9px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.15s }
-    .tab-btn.active { background:#24304a;color:#fff }
+    .modal-tabs { display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#070b16;padding:4px;border-radius:12px;margin-bottom:14px }
+    .tab-btn { border:0;background:none;color:#94a3b8;padding:8px;border-radius:9px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.15s }
+    .tab-btn.active { background:#1e293b;color:#fff }
     .field { margin-bottom:12px }
     .field label { display:block;font-size:12px;color:#cbd5e1;margin-bottom:5px }
-    .field input { width:100%;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#0b1020;color:#fff;font:inherit;font-size:14px;outline:0 }
+    .field input { width:100%;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#070b16;color:#fff;font:inherit;font-size:14px;outline:0 }
     .field input:focus { border-color:#a78bfa }
     .primary-btn { width:100%;padding:11px;border:0;border-radius:11px;background:linear-gradient(135deg,#8b5cf6,#4f8cff);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:8px }
     .primary-btn:hover { opacity:.92 }
     .auth-error { color:#fca5a5;font-size:12px;margin-bottom:8px;min-height:16px }
-    .guest-skip { width:100%;padding:9px;border:1px solid #334155;border-radius:12px;background:transparent;color:#9aa8c2;font:inherit;font-size:12px;cursor:pointer }
+    .guest-skip { width:100%;padding:9px;border:1px solid #334155;border-radius:12px;background:transparent;color:#94a3b8;font:inherit;font-size:12px;cursor:pointer }
     .guest-skip:hover { color:#fff;border-color:#64748b }
-    @media(max-width:560px){.app{padding:12px 10px}.status{font-size:10px;padding:5px 9px}.welcome{padding:24px 6px 16px}.chips{gap:8px}.chip{padding:12px}.bubble{font-size:13.5px}}
+
+    /* Bảng giá 4 gói Plus, Pro, Super, Max */
+    .plans-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px }
+    .plan-card { background:#070b16;border:1px solid #1e293b;border-radius:18px;padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;transition:.2s }
+    .plan-card:hover { transform:translateY(-3px);border-color:#64748b }
+    .plan-card.max-card { border-color:#f59e0b88;background:linear-gradient(180deg,#1c1305,#070b16);box-shadow:0 10px 30px #f59e0b1a }
+    .plan-name { font-size:16px;font-weight:800;margin-bottom:4px }
+    .plan-price { font-size:20px;font-weight:800;color:#fff;margin-bottom:10px }
+    .plan-price span { font-size:11px;font-weight:400;color:#94a3b8 }
+    .plan-perks { list-style:none;padding:0;margin:0 0 14px;font-size:12px;color:#cbd5e1;display:flex;flex-direction:column;gap:7px }
+    .buy-btn { width:100%;padding:9px;border:0;border-radius:10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:#fff;background:#334155;transition:.15s }
+    .buy-btn:hover { filter:brightness(1.15) }
+    .buy-plus { background:#059669 }
+    .buy-pro { background:#7c3aed }
+    .buy-super { background:#ea580c }
+    .buy-max { background:linear-gradient(135deg,#d97706,#f59e0b);color:#111 }
+
+    /* Khung thanh toán QR thật */
+    .pay-box { display:none;background:#070b16;border:1px solid #a78bfa66;border-radius:16px;padding:16px;margin-top:8px;animation:fadeUp .2s ease }
+    .pay-box.show { display:flex;gap:16px;align-items:center;flex-wrap:wrap }
+    .qr-img { width:165px;height:165px;border-radius:12px;background:#fff;padding:6px;flex-shrink:0 }
+    .pay-info { flex:1;min-width:220px;font-size:13px;line-height:1.65;color:#e2e8f0 }
+    .pay-code { display:inline-block;background:#1e293b;border:1px dashed #a78bfa;color:#fde68a;padding:3px 9px;border-radius:7px;font-family:monospace;font-weight:700 }
+    @media(max-width:780px){.plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.app{padding:12px 10px}.status{font-size:10px;padding:5px 9px}.welcome{padding:24px 6px 16px}.chips{gap:8px}.chip{padding:12px}.bubble{font-size:13.5px}.plans-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -117,7 +153,8 @@
       <div><h1>RAINBOW AI</h1><div class="tagline">DEVELOPED BY LẬP TRÌNH VIÊN · YOUR AI</div></div>
     </div>
     <div class="header-right">
-      <div class="status" id="quota-badge"><span class="dot"></span> Khách: còn 50/50 tin</div>
+      <div class="status" id="quota-badge"><span class="dot"></span> Khách: 50 tin/ngày</div>
+      <button type="button" class="plan-btn plan-free" id="open-plans-btn">💎 Nâng cấp gói</button>
       <button type="button" class="auth-pill" id="open-auth-btn">🔵 Đăng nhập Google</button>
       <button type="button" class="logout-btn" id="logout-btn" hidden>Đăng xuất</button>
     </div>
@@ -127,18 +164,18 @@
     <section class="welcome" id="welcome">
       <div class="rainbow">🌈</div>
       <h2>Xin chào! Mình là RAINBOW</h2>
-      <p>Trợ lý AI thông minh được phát triển bởi <b>lập trình viên</b> — bấm dấu <b>+</b> bên dưới để tải ảnh giải bài tập hoặc vẽ hình theo yêu cầu.</p>
+      <p>Trợ lý AI thông minh được phát triển bởi <b>lập trình viên</b> — trò chuyện, gửi ảnh giải bài tập không giới hạn và sáng tạo hình ảnh sắc nét.</p>
       <div class="guest-banner" id="guest-banner">
-        <span>Chế độ <b>Đăng xuất</b>: tối đa 50 tin nhắn/ngày, chưa mở khóa Tạo ảnh AI & không lưu lịch sử.</span>
-        <b id="banner-login-link">Đăng nhập với Google ngay</b>
+        <span>Trạng thái <b>Đăng xuất</b>: 50 tin nhắn/ngày, khóa Tạo ảnh AI & không lưu lịch sử.</span>
+        <b id="banner-login-link">Đăng nhập Google ngay</b>
       </div>
     </section>
 
     <section class="chips" id="chips">
       <button class="chip" data-prompt="Hãy phân tích chiến thuật và phong độ của một đội bóng lớn hiện nay."><b>⚽ Bóng đá</b><span>Chiến thuật, cầu thủ, câu lạc bộ và giải đấu</span></button>
-      <button class="chip" data-prompt="Tạo ảnh một chú voi con dễ thương đang ngủ dưới gốc cây lớn"><b>🎨 Tạo ảnh AI</b><span id="chip-art-desc">Cần đăng nhập Google để mở khóa</span></button>
-      <button class="chip" id="chip-upload"><b>📷 Giải bài tập qua ảnh</b><span>Bấm chọn ảnh đề bài để RAINBOW giải chi tiết</span></button>
-      <button class="chip" data-prompt="Ai đã tạo ra bạn vậy?"><b>✨ Giới thiệu</b><span>Tìm hiểu về hệ thống RAINBOW AI</span></button>
+      <button class="chip" data-prompt="Tạo ảnh một chú voi con dễ thương đang ngủ dưới gốc cây lớn"><b>🎨 Tạo ảnh AI</b><span id="chip-art-desc">Đăng nhập Google để nhận 5 ảnh/ngày</span></button>
+      <button class="chip" id="chip-upload"><b>📷 Giải bài tập qua ảnh</b><span>Gửi ảnh đề bài không giới hạn để giải chi tiết</span></button>
+      <button class="chip" id="chip-plans"><b>💎 Gói hội viên VIP</b><span>Xem quyền lợi Plus, Pro, Super và Max</span></button>
     </section>
 
     <section id="chat" aria-live="polite"></section>
@@ -169,10 +206,10 @@
   <div class="modal">
     <div class="modal-head">
       <h3>🌈 Tài khoản RAINBOW AI</h3>
-      <button type="button" class="close-modal" id="close-modal">✕</button>
+      <button type="button" class="close-modal" id="close-auth-modal">✕</button>
     </div>
     <div class="google-banner"><span>🔵</span> <span>Tiếp tục với Google (Gmail)</span></div>
-    <p class="modal-desc">Nhập địa chỉ <b>Gmail</b> và <b>mật khẩu riêng cho RAINBOW AI</b> để chat không giới hạn, mở khóa Tạo ảnh AI và lưu lịch sử trò chuyện.</p>
+    <p class="modal-desc">Đăng nhập bằng <b>Gmail</b> và mật khẩu riêng để chat không giới hạn, gửi ảnh không giới hạn, nhận <b>5 ảnh AI/ngày</b> và lưu lịch sử trò chuyện.</p>
 
     <div class="modal-tabs">
       <button type="button" class="tab-btn active" id="tab-login">Đăng nhập</button>
@@ -195,10 +232,110 @@
   </div>
 </div>
 
+<!-- Hộp thoại Nâng cấp gói Plus / Pro / Super / Max -->
+<div class="modal-backdrop" id="plans-modal">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h3>💎 Nâng cấp hội viên RAINBOW AI</h3>
+      <button type="button" class="close-modal" id="close-plans-modal">✕</button>
+    </div>
+    <p class="modal-desc">Tất cả các gói (kể cả gói thường sau khi đăng nhập) đều được <b>chat không giới hạn</b> & <b>gửi ảnh giải bài không giới hạn</b>. Nâng cấp để tăng số lượt tạo ảnh AI mỗi ngày!</p>
+
+    <div class="plans-grid">
+      <div class="plan-card">
+        <div>
+          <div class="plan-name" style="color:#34d399">🌿 PLUS</div>
+          <div class="plan-price">49.000đ <span>/ tháng</span></div>
+          <ul class="plan-perks">
+            <li>✅ Chat & Gửi ảnh không giới hạn</li>
+            <li>🎨 Tạo <b>25 ảnh AI / ngày</b></li>
+            <li>💾 Lưu lịch sử trọn đời</li>
+            <li>🔰 Huy hiệu PLUS xanh ngọc</li>
+          </ul>
+        </div>
+        <button type="button" class="buy-btn buy-plus" data-plan="plus" data-price="49000">Mua gói PLUS</button>
+      </div>
+
+      <div class="plan-card">
+        <div>
+          <div class="plan-name" style="color:#a78bfa">⚡ PRO</div>
+          <div class="plan-price">99.000đ <span>/ tháng</span></div>
+          <ul class="plan-perks">
+            <li>✅ Chat & Gửi ảnh không giới hạn</li>
+            <li>🎨 Tạo <b>60 ảnh AI / ngày</b></li>
+            <li>💾 Lưu lịch sử trọn đời</li>
+            <li>💜 Huy hiệu PRO tím neon</li>
+          </ul>
+        </div>
+        <button type="button" class="buy-btn buy-pro" data-plan="pro" data-price="99000">Mua gói PRO</button>
+      </div>
+
+      <div class="plan-card">
+        <div>
+          <div class="plan-name" style="color:#fb923c">🔥 SUPER</div>
+          <div class="plan-price">199.000đ <span>/ tháng</span></div>
+          <ul class="plan-perks">
+            <li>✅ Chat & Gửi ảnh không giới hạn</li>
+            <li>🎨 Tạo <b>150 ảnh AI / ngày</b></li>
+            <li>💾 Lưu lịch sử trọn đời</li>
+            <li>🧡 Huy hiệu SUPER cam rực</li>
+          </ul>
+        </div>
+        <button type="button" class="buy-btn buy-super" data-plan="super" data-price="199000">Mua gói SUPER</button>
+      </div>
+
+      <div class="plan-card max-card">
+        <div>
+          <div class="plan-name" style="color:#fbbf24">👑 MAX</div>
+          <div class="plan-price">399.000đ <span>/ tháng</span></div>
+          <ul class="plan-perks">
+            <li>✅ Chat & Gửi ảnh không giới hạn</li>
+            <li>🎨 Tạo ảnh AI <b>KHÔNG GIỚI HẠN</b></li>
+            <li>💾 Lưu lịch sử trọn đời</li>
+            <li>👑 Vương miện MAX hoàng kim</li>
+          </ul>
+        </div>
+        <button type="button" class="buy-btn buy-max" data-plan="max" data-price="399000">Mua gói MAX</button>
+      </div>
+    </div>
+
+    <div class="pay-box" id="pay-box">
+      <img class="qr-img" id="qr-img" src="" alt="Mã QR thanh toán">
+      <div class="pay-info">
+        <div><b>Thanh toán nâng cấp gói <span id="pay-plan-name"></span></b></div>
+        <div>Số tiền: <b style="color:#4ade80" id="pay-amount"></b></div>
+        <div>Nội dung chuyển khoản: <span class="pay-code" id="pay-memo"></span></div>
+        <div style="color:#94a3b8;font-size:12px;margin-top:4px">Quét mã VietQR bằng ứng dụng ngân hàng bất kỳ. Sau khi chuyển khoản thành công, bấm nút xác nhận bên dưới để kích hoạt gói cho tài khoản <b id="pay-user-email"></b>.</div>
+        <button type="button" class="primary-btn" id="confirm-paid-btn" style="margin-top:10px">✅ Tôi đã chuyển khoản — Kích hoạt gói ngay</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
-  const USERS_KEY = "rainbow_ai_google_users_v1";
-  const CURRENT_USER_KEY = "rainbow_ai_current_google_v1";
-  const GUEST_QUOTA_KEY = "rainbow_ai_guest_quota_v2";
+  // CẤU HÌNH TÀI KHOẢN NHẬN THANH TOÁN THẬT (Điền mã ngân hàng & số tài khoản của gia đình bạn vào đây)
+  const BANK_CONFIG = {
+    bankId: "MB",             // Ví dụ: MB, VCB, TCB, BIDV, ACB, TPB, MBBank...
+    accountNo: "0000000000",  // Thay bằng số tài khoản ngân hàng thật của người nhận
+    accountName: "RAINBOW AI" // Tên chủ tài khoản viết hoa không dấu
+  };
+
+  // TÀI KHOẢN ĐẶC QUYỀN DUY NHẤT SỞ HỮU GÓI MAX MIỄN PHÍ TRỌN ĐỜI
+  const VIP_MAX_OWNER = "chiendepzaii14@gmail.com";
+
+  const PLAN_LIMITS = {
+    free:  { label: "Thường", dailyImages: 5,        badgeClass: "plan-free",  icon: "✨" },
+    plus:  { label: "PLUS",   dailyImages: 25,       badgeClass: "plan-plus",  icon: "🌿" },
+    pro:   { label: "PRO",    dailyImages: 60,       badgeClass: "plan-pro",   icon: "⚡" },
+    super: { label: "SUPER",  dailyImages: 150,      badgeClass: "plan-super", icon: "🔥" },
+    max:   { label: "MAX",    dailyImages: Infinity, badgeClass: "plan-max",   icon: "👑" }
+  };
+
+  const USERS_KEY = "rainbow_ai_google_users_v2";
+  const USER_PLANS_KEY = "rainbow_ai_user_plans_v1";
+  const CURRENT_USER_KEY = "rainbow_ai_current_google_v2";
+  const GUEST_QUOTA_KEY = "rainbow_ai_guest_quota_v3";
+  const IMG_QUOTA_KEY = "rainbow_ai_img_quota_v1";
   const GUEST_DAILY_LIMIT = 50;
 
   const chat = document.getElementById("chat");
@@ -215,6 +352,7 @@
   const removeImgBtn = document.getElementById("remove-img");
 
   const quotaBadge = document.getElementById("quota-badge");
+  const openPlansBtn = document.getElementById("open-plans-btn");
   const openAuthBtn = document.getElementById("open-auth-btn");
   const logoutBtn = document.getElementById("logout-btn");
   const guestBanner = document.getElementById("guest-banner");
@@ -231,13 +369,36 @@
   const tabLogin = document.getElementById("tab-login");
   const tabRegister = document.getElementById("tab-register");
 
+  const plansModal = document.getElementById("plans-modal");
+  const payBox = document.getElementById("pay-box");
+
   let authMode = "login";
-  let currentUser = localStorage.getItem(CURRENT_USER_KEY) || "";
+  let currentUser = (localStorage.getItem(CURRENT_USER_KEY) || "").toLowerCase();
+  let pendingPlanToActivate = "";
   let messages = [];
   let pendingImageData = "";
 
   function getTodayStr() {
     return new Date().toISOString().slice(0, 10);
+  }
+
+  function getUserPlan(email) {
+    if (!email) return "guest";
+    if (email.toLowerCase() === VIP_MAX_OWNER) return "max";
+    try {
+      const plans = JSON.parse(localStorage.getItem(USER_PLANS_KEY) || "{}");
+      return plans[email.toLowerCase()] || "free";
+    } catch (_) {
+      return "free";
+    }
+  }
+
+  function setUserPlan(email, planKey) {
+    if (!email) return;
+    let plans = {};
+    try { plans = JSON.parse(localStorage.getItem(USER_PLANS_KEY) || "{}"); } catch (_) {}
+    plans[email.toLowerCase()] = planKey;
+    localStorage.setItem(USER_PLANS_KEY, JSON.stringify(plans));
   }
 
   function getGuestUsed() {
@@ -254,28 +415,61 @@
     updateAuthUI();
   }
 
+  function getUserImagesUsed(email) {
+    if (!email) return 0;
+    try {
+      const raw = JSON.parse(localStorage.getItem(IMG_QUOTA_KEY) || "{}");
+      const entry = raw[email.toLowerCase()];
+      if (entry && entry.date === getTodayStr()) return Number(entry.count || 0);
+    } catch (_) {}
+    return 0;
+  }
+
+  function incrementUserImagesUsed(email) {
+    if (!email) return;
+    let raw = {};
+    try { raw = JSON.parse(localStorage.getItem(IMG_QUOTA_KEY) || "{}"); } catch (_) {}
+    const used = getUserImagesUsed(email) + 1;
+    raw[email.toLowerCase()] = { date: getTodayStr(), count: used };
+    localStorage.setItem(IMG_QUOTA_KEY, JSON.stringify(raw));
+    updateAuthUI();
+  }
+
   function getHistoryKey(email) {
     return `rainbow_ai_chat_google_${email.toLowerCase()}`;
   }
 
   function updateAuthUI() {
     if (currentUser) {
-      quotaBadge.innerHTML = `<span class="dot"></span> Đã mở khóa Tạo ảnh & Không giới hạn`;
+      const planKey = getUserPlan(currentUser);
+      const info = PLAN_LIMITS[planKey] || PLAN_LIMITS.free;
+      const usedImg = getUserImagesUsed(currentUser);
+      const imgQuotaText = info.dailyImages === Infinity
+        ? "Tạo ảnh: Không giới hạn (∞)"
+        : `Ảnh hôm nay: ${Math.max(0, info.dailyImages - usedImg)}/${info.dailyImages}`;
+
+      quotaBadge.innerHTML = `<span class="dot"></span> Chat & Gửi ảnh: ∞ · ${imgQuotaText}`;
+      openPlansBtn.className = `plan-btn ${info.badgeClass}`;
+      openPlansBtn.textContent = `${info.icon} Gói ${info.label}`;
       openAuthBtn.textContent = `🔵 ${currentUser}`;
       logoutBtn.hidden = false;
       guestBanner.style.display = "none";
       artLockTag.style.display = "none";
-      chipArtDesc.textContent = `Gõ "Tạo ảnh..." hoặc "Vẽ..." để RAINBOW vẽ ngay`;
-      modeHint.textContent = `Đã đăng nhập Google (${currentUser}) · Tự động lưu lịch sử trò chuyện`;
+      chipArtDesc.textContent = info.dailyImages === Infinity
+        ? `Đặc quyền MAX: Tạo ảnh AI không giới hạn`
+        : `Còn ${Math.max(0, info.dailyImages - usedImg)}/${info.dailyImages} lượt tạo ảnh hôm nay`;
+      modeHint.textContent = `Tài khoản ${currentUser} (Gói ${info.label}) · Tự động lưu lịch sử`;
     } else {
       const left = Math.max(0, GUEST_DAILY_LIMIT - getGuestUsed());
       quotaBadge.innerHTML = `<span class="dot"></span> Khách: còn ${left}/${GUEST_DAILY_LIMIT} tin`;
+      openPlansBtn.className = `plan-btn plan-free`;
+      openPlansBtn.textContent = `💎 Nâng cấp gói`;
       openAuthBtn.textContent = `🔵 Đăng nhập Google`;
       logoutBtn.hidden = true;
       guestBanner.style.display = "inline-flex";
       artLockTag.style.display = "inline-block";
-      chipArtDesc.textContent = `Cần đăng nhập Google để mở khóa`;
-      modeHint.textContent = `Trạng thái Đăng xuất (còn ${left} tin/ngày, khóa Tạo ảnh) · Đăng nhập Google để mở khóa`;
+      chipArtDesc.textContent = `Đăng nhập Google để nhận 5 ảnh/ngày`;
+      modeHint.textContent = `Trạng thái Đăng xuất (${left} tin/ngày, khóa Tạo ảnh) · Đăng nhập Google để mở khóa`;
     }
   }
 
@@ -299,6 +493,20 @@
 
   function closeAuthModal() {
     authModal.classList.remove("show");
+  }
+
+  function openPlansModal() {
+    if (!currentUser) {
+      openAuthModal("login", "Hãy đăng nhập bằng Google trước khi xem hoặc nâng cấp gói hội viên!");
+      return;
+    }
+    payBox.classList.remove("show");
+    pendingPlanToActivate = "";
+    plansModal.classList.add("show");
+  }
+
+  function closePlansModal() {
+    plansModal.classList.remove("show");
   }
 
   function loadUserHistory() {
@@ -490,16 +698,27 @@
 
     const isDrawCmd = !attachedImg && /(^\/anh|^\/image|tạo ảnh|vẽ|tạo hình|làm ảnh|cho ảnh|xin ảnh|tạo bức ảnh|vẽ bức tranh|generate image|draw)/i.test(clean);
 
-    // Khóa Tạo ảnh AI khi chưa đăng nhập
+    // 1. Chặn Khách tạo ảnh
     if (!currentUser && isDrawCmd) {
-      openAuthModal("login", "Tính năng Tạo ảnh AI chỉ dành cho tài khoản đã đăng nhập Google!");
+      openAuthModal("login", "Tính năng Tạo ảnh AI cần đăng nhập Google (tài khoản thường có 5 ảnh/ngày)!");
       return;
     }
 
-    // Giới hạn 50 tin nhắn/ngày khi ở trạng thái Đăng xuất
+    // 2. Chặn Khách quá 50 tin nhắn/ngày
     if (!currentUser && getGuestUsed() >= GUEST_DAILY_LIMIT) {
-      openAuthModal("register", "Bạn đã dùng hết 50 tin nhắn miễn phí hôm nay. Hãy đăng nhập Google để tiếp tục!");
+      openAuthModal("register", "Bạn đã dùng hết 50 tin nhắn miễn phí hôm nay ở trạng thái Đăng xuất. Hãy đăng nhập Google để tiếp tục!");
       return;
+    }
+
+    // 3. Kiểm tra giới hạn tạo ảnh theo gói của thành viên đã đăng nhập
+    if (currentUser && isDrawCmd) {
+      const planKey = getUserPlan(currentUser);
+      const info = PLAN_LIMITS[planKey] || PLAN_LIMITS.free;
+      const usedToday = getUserImagesUsed(currentUser);
+      if (usedToday >= info.dailyImages) {
+        openPlansModal();
+        return;
+      }
     }
 
     const displayText = clean || "Hãy xem và giải nội dung trong hình ảnh này giúp mình.";
@@ -524,7 +743,11 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Không thể kết nối AI.");
 
-      if (!currentUser) incrementGuestUsed();
+      if (!currentUser) {
+        incrementGuestUsed();
+      } else if (data.imageUrl) {
+        incrementUserImagesUsed(currentUser);
+      }
 
       bubble.parentElement.parentElement.classList.remove("typing");
       await typeEffect(bubble, data.reply);
@@ -563,10 +786,45 @@
     if (!currentUser) openAuthModal("login");
   });
   document.getElementById("banner-login-link").addEventListener("click", () => openAuthModal("login"));
-  document.getElementById("close-modal").addEventListener("click", closeAuthModal);
+  document.getElementById("close-auth-modal").addEventListener("click", closeAuthModal);
   document.getElementById("guest-skip-btn").addEventListener("click", closeAuthModal);
   authModal.addEventListener("click", (e) => {
     if (e.target === authModal) closeAuthModal();
+  });
+
+  openPlansBtn.addEventListener("click", openPlansModal);
+  document.getElementById("chip-plans").addEventListener("click", openPlansModal);
+  document.getElementById("close-plans-modal").addEventListener("click", closePlansModal);
+  plansModal.addEventListener("click", (e) => {
+    if (e.target === plansModal) closePlansModal();
+  });
+
+  document.querySelectorAll(".buy-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!currentUser) return;
+      const plan = btn.dataset.plan;
+      const price = Number(btn.dataset.price);
+      pendingPlanToActivate = plan;
+
+      const memo = `RAINBOW ${plan.toUpperCase()} ${currentUser.split("@")[0]}`;
+      const qrHost = ["https://", "img", ".", "vietqr", ".", "io"].join("");
+      const qrUrl = `${qrHost}/image/${BANK_CONFIG.bankId}-${BANK_CONFIG.accountNo}-compact2.png?amount=${price}&addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(BANK_CONFIG.accountName)}`;
+
+      document.getElementById("qr-img").src = qrUrl;
+      document.getElementById("pay-plan-name").textContent = plan.toUpperCase();
+      document.getElementById("pay-amount").textContent = price.toLocaleString("vi-VN") + "đ";
+      document.getElementById("pay-memo").textContent = memo;
+      document.getElementById("pay-user-email").textContent = currentUser;
+      payBox.classList.add("show");
+    });
+  });
+
+  document.getElementById("confirm-paid-btn").addEventListener("click", () => {
+    if (!currentUser || !pendingPlanToActivate) return;
+    setUserPlan(currentUser, pendingPlanToActivate);
+    closePlansModal();
+    updateAuthUI();
+    alert(`🎉 Chúc mừng! Tài khoản ${currentUser} đã nâng cấp thành công lên gói ${pendingPlanToActivate.toUpperCase()}!`);
   });
 
   tabLogin.addEventListener("click", () => openAuthModal("login"));
