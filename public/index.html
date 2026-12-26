@@ -19,7 +19,6 @@
                         radial-gradient(circle at 85% 85%, rgba(52, 152, 219, 0.16), transparent 40%);
     }
 
-    /* Header */
     header {
       display: flex; justify-content: space-between; align-items: center;
       padding: 14px 24px; background: rgba(11, 13, 23, 0.85);
@@ -52,7 +51,6 @@
     .btn-glass:hover { background: rgba(255,255,255,0.15); }
     .btn-admin { background: linear-gradient(135deg, #f1c40f, #e67e22); color: #000; font-weight: 800; }
 
-    /* Chat Area */
     .chat-container {
       flex: 1; max-width: 850px; width: 100%; margin: 0 auto;
       padding: 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
@@ -65,7 +63,6 @@
     .msg.ai { align-self: flex-start; }
     .msg img { max-width: 260px; border-radius: 10px; margin-top: 8px; display: block; }
 
-    /* Input Wrapper */
     .input-wrapper { max-width: 850px; width: 100%; margin: 0 auto 18px; padding: 0 12px; }
     .quota-info { font-size: 0.76rem; color: #aaa; text-align: center; margin-bottom: 6px; }
     .input-box {
@@ -94,7 +91,6 @@
       flex: 1; background: transparent; border: none; color: #fff; font-size: 1rem; outline: none;
     }
 
-    /* Modals */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(6px);
       display: none; justify-content: center; align-items: center; z-index: 100; padding: 16px;
@@ -106,12 +102,10 @@
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 
-    /* Tabs Đăng nhập / Đăng ký */
     .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
     .auth-tab { flex: 1; padding: 10px; background: rgba(255,255,255,0.06); border-radius: 10px; text-align: center; cursor: pointer; font-weight: 600; }
     .auth-tab.active { background: var(--rainbow); color: #000; font-weight: 800; }
 
-    /* Pricing & Viettel Card Form */
     .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 16px; }
     .plan-card {
       background: var(--card-bg); border: 1px solid var(--border-glass); border-radius: 16px;
@@ -136,7 +130,6 @@
       background: rgba(0,0,0,0.4); color: #fff; margin: 6px 0 14px; font-size: 1rem;
     }
 
-    /* Admin Order Item */
     .order-item {
       background: rgba(255,255,255,0.05); border: 1px solid var(--border-glass);
       border-radius: 12px; padding: 14px; margin-bottom: 12px;
@@ -178,7 +171,7 @@
     </div>
   </div>
 
-  <!-- Modal Đăng nhập / Đăng ký có Mật khẩu -->
+  <!-- Modal Đăng nhập / Đăng ký -->
   <div class="modal-overlay" id="loginModal">
     <div class="modal" style="max-width: 420px;">
       <div class="modal-header">
@@ -249,7 +242,7 @@
     
     // Tài khoản sở hữu gói MAX VIP trọn đời + Quyền Admin duyệt đơn
     const OWNER_EMAIL = "lethihoaa1169@gmail.com";
-    const OWNER_PASS  = "hoa1234"; // Mật khẩu đăng nhập tài khoản Admin (có thể đổi tùy ý)
+    const OWNER_PASS  = "hoa1234"; // Mật khẩu đăng nhập Admin
 
     const PLANS = [
       { id: "PLUS",  name: "Plus",  price: 20000,  desc: ["Chat không giới hạn", "Gửi & tạo ảnh không giới hạn", "Tốc độ phản hồi tiêu chuẩn"] },
@@ -265,13 +258,17 @@
     let pendingImageBase64 = null;
     let pendingImageMime = null;
 
+    function isOwner(email) {
+      return (email || "").trim().toLowerCase() === OWNER_EMAIL.toLowerCase();
+    }
+
     function getUsersDB() {
       const users = JSON.parse(localStorage.getItem("rainbow_users_db") || "{}");
-      // Đảm bảo chỉ OWNER_EMAIL mới mặc định có gói MAX, xóa đặc quyền cũ nếu từng lưu nhầm
-      if (users["chiendepzaii14@gmail.com"] && users["chiendepzaii14@gmail.com"].plan === "MAX") {
+      if (users["chiendepzaii14@gmail.com"]) {
         users["chiendepzaii14@gmail.com"].plan = "FREE";
       }
       users[OWNER_EMAIL.toLowerCase()] = { password: OWNER_PASS, plan: "MAX" };
+      localStorage.setItem("rainbow_users_db", JSON.stringify(users));
       return users;
     }
 
@@ -279,7 +276,6 @@
       localStorage.setItem("rainbow_users_db", JSON.stringify(users));
     }
 
-    // Dán ảnh trực tiếp bằng Ctrl + V
     window.addEventListener("paste", function(e) {
       const items = (e.clipboardData || e.originalEvent.clipboardData).items;
       for (let item of items) {
@@ -325,14 +321,14 @@
     }
 
     function getUserPlan() {
+      if (isOwner(currentUser)) return "MAX";
       if (!currentUser) return "FREE";
-      if (currentUser.toLowerCase() === OWNER_EMAIL.toLowerCase()) return "MAX";
       const users = getUsersDB();
-      return users[currentUser.toLowerCase()]?.plan || "FREE";
+      return users[currentUser.trim().toLowerCase()]?.plan || "FREE";
     }
 
     function hasPendingOrder() {
-      if (!currentUser) return false;
+      if (!currentUser || isOwner(currentUser)) return false;
       return getOrders().some(o => o.email.toLowerCase() === currentUser.toLowerCase() && o.status === "PENDING");
     }
 
@@ -357,7 +353,7 @@
       emailDisplay.textContent = currentUser || "Khách (Chưa đăng nhập)";
       authBtn.textContent = currentUser ? "Đăng xuất" : "Đăng nhập";
 
-      if (currentUser.toLowerCase() === OWNER_EMAIL.toLowerCase()) {
+      if (isOwner(currentUser)) {
         adminBtn.style.display = "inline-block";
         const pendingOrders = getOrders().filter(o => o.status === "PENDING").length;
         document.getElementById("pendingCount").textContent = pendingOrders;
@@ -421,10 +417,23 @@
       if (!email || !email.includes("@")) return alert("Vui lòng nhập email hợp lệ!");
       if (pass.length < 4) return alert("Mật khẩu phải có ít nhất 4 ký tự!");
 
+      if (isOwner(email)) {
+        if (pass !== OWNER_PASS) {
+          return alert("❌ Sai mật khẩu tài khoản Admin!");
+        }
+        currentUser = email;
+        localStorage.setItem("rainbow_user", email);
+        getUsersDB();
+        closeModals();
+        updateUI();
+        addMessage("ai", `Chào mừng <b>${email}</b>! Xác thực thành công — Gói <b>MAX VIP Vĩnh Viễn</b> và bảng <b>Quản lý duyệt thẻ</b> đã mở khóa 👑`);
+        return;
+      }
+
       const users = getUsersDB();
 
       if (authMode === "register") {
-        if (email === OWNER_EMAIL.toLowerCase() || users[email]) {
+        if (users[email]) {
           return alert("Email này đã tồn tại! Hãy chuyển sang tab 'Đăng nhập'.");
         }
         users[email] = { password: pass, plan: "FREE" };
@@ -436,7 +445,7 @@
         alert("Đăng ký thành công! Bạn đang ở gói FREE (5 ảnh/ngày).");
       } else {
         if (!users[email]) {
-          return alert("Tài khoản chưa được tạo! Hãy bấm sang tab 'Đăng ký mới' ở trên để tạo mật khẩu trước nhé.");
+          return alert("Tài khoản chưa tồn tại! Hãy bấm sang tab 'Đăng ký mới' ở trên để tạo tài khoản.");
         }
         if (users[email].password !== pass) {
           return alert("❌ Sai mật khẩu! Vui lòng nhập lại.");
@@ -445,10 +454,6 @@
         localStorage.setItem("rainbow_user", email);
         closeModals();
         updateUI();
-
-        if (email === OWNER_EMAIL.toLowerCase()) {
-          addMessage("ai", `Chào mừng <b>${email}</b>! Xác thực thành công — Gói <b>MAX VIP Vĩnh Viễn</b> và bảng <b>Quản lý duyệt thẻ</b> đã được kích hoạt 👑`);
-        }
       }
     }
 
@@ -511,7 +516,6 @@
       updateUI();
     }
 
-    // Chức năng Admin duyệt đơn
     function openAdmin() {
       const list = document.getElementById("ordersList");
       const orders = getOrders();
@@ -633,6 +637,8 @@
       }
     }
 
+    // Tự động làm mới dữ liệu Admin ngay khi tải trang
+    getUsersDB();
     updateUI();
   </script>
 </body>
