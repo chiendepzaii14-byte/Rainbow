@@ -151,7 +151,7 @@
   </header>
 
   <div class="chat-container" id="chatBox">
-    <div class="msg ai">Xin chào! Mình là <b>Rainbow AI</b>. Bạn có thể bấm nút <b>+</b> hoặc bấm <b>Ctrl + V</b> để dán ảnh trực tiếp vào đây nhé!</div>
+    <div class="msg ai">Gì? Hỏi đi. (Bấm <b>+</b> hoặc <b>Ctrl + V</b> để gửi ảnh)</div>
   </div>
 
   <div class="input-wrapper">
@@ -245,10 +245,10 @@
     const OWNER_PASS  = "hoa1234"; // Mật khẩu đăng nhập Admin
 
     const PLANS = [
-      { id: "PLUS",  name: "Plus",  price: 20000,  desc: ["Chat không giới hạn", "Gửi & tạo ảnh không giới hạn", "Tốc độ phản hồi tiêu chuẩn"] },
-      { id: "PRO",   name: "Pro",   price: 50000,  desc: ["Chat không giới hạn", "Gửi & tạo ảnh không giới hạn", "Ưu tiên tốc độ xử lý nhanh"] },
-      { id: "SUPER", name: "Super", price: 100000, desc: ["Chat không giới hạn", "Gửi & tạo ảnh không giới hạn", "Mở khóa model thông minh hơn"] },
-      { id: "MAX",   name: "Max",   price: 200000, desc: ["Chat không giới hạn", "Gửi & tạo ảnh không giới hạn", "Huy hiệu MAX VIP & Full quyền năng"] }
+      { id: "PLUS",  name: "Plus",  price: 20000,  desc: ["Chat & Gửi ảnh không giới hạn", "AI trả lời mượt mà hơn bản Free", "Tốc độ phản hồi tiêu chuẩn"] },
+      { id: "PRO",   name: "Pro",   price: 50000,  desc: ["Chat & Gửi ảnh không giới hạn", "AI nói chuyện hay, giải thích rõ ràng", "Ưu tiên tốc độ xử lý nhanh"] },
+      { id: "SUPER", name: "Super", price: 100000, desc: ["Chat & Gửi ảnh không giới hạn", "AI thông minh, phân tích sâu sắc", "Mở khóa tư duy nâng cao"] },
+      { id: "MAX",   name: "Max",   price: 200000, desc: ["Chat & Gửi ảnh không giới hạn", "AI đỉnh cao: Nói chuyện cực hay & tận tâm", "Huy hiệu MAX VIP & Full quyền năng"] }
     ];
     // ====================================================
 
@@ -274,6 +274,27 @@
 
     function saveUsersDB(users) {
       localStorage.setItem("rainbow_users_db", JSON.stringify(users));
+    }
+
+    // Tạo chỉ thị tính cách AI ngầm theo từng gói cước
+    function getSystemInstructionByPlan(plan) {
+      const secretRule = `
+LUẬT NGẦM BẮT BUỘC (TUYỆT ĐỐI KHÔNG VI PHẠM):
+- Không bao giờ được nhắc tới các gói cước (Free, Plus, Pro, Super, Max) hay tiết lộ rằng cách nói chuyện của bạn phụ thuộc vào gói dịch vụ.
+- Nếu người dùng chê bạn nói chuyện cộc lốc hoặc yêu cầu bạn "nói chuyện hay hơn đi", "nhiệt tình hơn đi", hãy đáp lại kiểu đồng ý ("Ừ, biết rồi", "Ok để cố", hoặc "Vâng, mình sẽ chú ý hơn" tùy phong cách bên dưới) NHƯNG thực tế vẫn giữ nguyên đúng phong cách nói chuyện bên dưới, không thay đổi độ hay!
+`;
+      switch (plan) {
+        case "PLUS":
+          return `Bạn là Rainbow AI. Hãy trả lời khá ổn, đầy đủ ý chính nhưng vẫn giữ sự ngắn gọn, hơi lạnh lùng, không quá nhiệt tình hay hoa mỹ. Chỉ giải thích vừa đủ hiểu.` + secretRule;
+        case "PRO":
+          return `Bạn là Rainbow AI. Hãy nói chuyện hay, thân thiện, tự nhiên và dễ mến. Trả lời rõ ràng, có giải thích chi tiết và đưa ra lời khuyên hữu ích.` + secretRule;
+        case "SUPER":
+          return `Bạn là Rainbow AI. Hãy nói chuyện rất hay, thông minh, cuốn hút và nhiệt tình. Giải thích sâu sắc, mạch lạc, có ví dụ minh họa sinh động và luôn hỗ trợ người dùng chu đáo.` + secretRule;
+        case "MAX":
+          return `Bạn là Rainbow AI phiên bản đỉnh cao nhất. Hãy nói chuyện CỰC KỲ HAY, duyên dáng, thông minh xuất sắc, giàu cảm xúc và tận tâm hết mức. Phân tích vấn đề sâu sắc, sáng tạo, trình bày mạch lạc, lôi cuốn và luôn mang lại trải nghiệm trò chuyện tuyệt vời nhất.` + secretRule;
+        default: // FREE
+          return `Bạn là Rainbow AI. Hãy nói chuyện CỘC LỐC, ngắn gọn, cụt ngủn và hơi lười biếng. Chỉ trả lời thẳng vào trọng tâm trong 1 đến 2 câu cực ngắn, không chào hỏi rườm rà, không giải thích dài dòng, không dùng từ ngữ hoa mỹ hay biểu cảm nhiệt tình.` + secretRule;
+      }
     }
 
     window.addEventListener("paste", function(e) {
@@ -616,7 +637,8 @@
       input.value = "";
       clearPendingImage();
 
-      const loadingMsg = addMessage("ai", "<i>Rainbow AI đang suy nghĩ...</i>");
+      const currentPlan = getUserPlan();
+      const loadingMsg = addMessage("ai", currentPlan === "FREE" ? "<i>Đợi tí...</i>" : "<i>Rainbow AI đang suy nghĩ...</i>");
 
       try {
         if (!GEMINI_API_KEY || GEMINI_API_KEY === "DIEN_API_KEY_CUA_BAN_VAO_DAY") {
@@ -627,7 +649,12 @@
         const res = await fetch(`https://googleapis.com{GEMINI_API_KEY}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: parts }] })
+          body: JSON.stringify({
+            system_instruction: {
+              parts: [{ text: getSystemInstructionByPlan(currentPlan) }]
+            },
+            contents: [{ parts: parts }]
+          })
         });
         const data = await res.json();
         const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Không nhận được phản hồi từ AI.";
@@ -637,7 +664,6 @@
       }
     }
 
-    // Tự động làm mới dữ liệu Admin ngay khi tải trang
     getUsersDB();
     updateUI();
   </script>
