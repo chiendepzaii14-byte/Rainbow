@@ -44,6 +44,7 @@
     .user .bubble { background:#24304a;border-radius:16px 4px 16px 16px }
     .bubble strong { color:#fff;font-weight:700 }
     .bubble code { background:#0b1020;padding:2px 6px;border-radius:6px;font-family:monospace;font-size:13px;color:#c4b5fd }
+    .user-img { display:block;max-width:100%;width:260px;border-radius:12px;margin-top:8px;border:1px solid #ffffff28 }
     .img-box { position:relative;display:inline-block;margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid #ffffff22;max-width:100%;width:380px;background:#0b1020 }
     .img-box img { display:block;width:100%;height:auto;margin-bottom:-28px }
     .img-watermark { position:absolute;right:8px;bottom:8px;background:rgba(11,16,32,.86);backdrop-filter:blur(6px);color:#f8fafc;font-size:11px;font-weight:700;letter-spacing:.6px;padding:4px 10px;border-radius:999px;border:1px solid #a78bfa66;box-shadow:0 4px 12px #0006 }
@@ -51,11 +52,18 @@
     .copy-btn:hover { color:#edf2ff;background:#ffffff10 }
     .typing { color:var(--muted);font-style:italic }
     .composer-wrap { position:sticky;bottom:0;padding:12px 0 4px;background:linear-gradient(transparent,var(--bg) 25%); }
-    .composer { display:flex;gap:10px;align-items:flex-end;padding:9px 10px;border:1px solid #475569;border-radius:20px;background:#111a2ef2;backdrop-filter:blur(10px);box-shadow:0 12px 36px #0006;transition:border-color .2s }
+    .preview-bar { display:none;align-items:center;gap:10px;padding:8px 12px;margin-bottom:8px;border-radius:14px;background:#162038;border:1px solid #334155 }
+    .preview-bar.show { display:flex }
+    .preview-bar img { width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid #ffffff22 }
+    .preview-bar span { flex:1;font-size:12px;color:#cbd5e1 }
+    .remove-img { background:#ef444422;border:1px solid #ef444455;color:#fca5a5;border-radius:8px;padding:4px 9px;font-size:11px;cursor:pointer;font-family:inherit }
+    .composer { display:flex;gap:8px;align-items:flex-end;padding:9px 10px;border:1px solid #475569;border-radius:20px;background:#111a2ef2;backdrop-filter:blur(10px);box-shadow:0 12px 36px #0006;transition:border-color .2s }
     .composer:focus-within { border-color:#a78bfa }
-    textarea { flex:1;resize:none;max-height:150px;min-height:40px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:14px;padding:9px 7px;line-height:1.5 }
+    .upload-btn { border:1px solid #334155;border-radius:13px;background:#1e293b;color:#e2e8f0;width:42px;height:42px;font-size:19px;cursor:pointer;display:grid;place-items:center;flex-shrink:0;transition:.15s }
+    .upload-btn:hover { border-color:#a78bfa;background:#283548 }
+    textarea { flex:1;resize:none;max-height:150px;min-height:40px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:14px;padding:9px 6px;line-height:1.5 }
     textarea::placeholder { color:#8290aa }
-    .send { border:0;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#4f8cff);color:white;width:42px;height:42px;font-size:19px;cursor:pointer;transition:transform .15s,opacity .15s }
+    .send { border:0;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#4f8cff);color:white;width:42px;height:42px;font-size:19px;cursor:pointer;flex-shrink:0;transition:transform .15s,opacity .15s }
     .send:hover:not(:disabled) { transform:scale(1.05) }
     .send:disabled { opacity:.45;cursor:not-allowed }
     .tools { display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;padding:8px 5px }
@@ -79,36 +87,50 @@
     <section class="welcome" id="welcome">
       <div class="rainbow">🌈</div>
       <h2>Xin chào! Mình là RAINBOW</h2>
-      <p>Trợ lý AI thông minh được phát triển bởi <b>Võ Minh Chiến & Gemini</b> — sẵn sàng giải đáp kiến thức, phân tích bóng đá và vẽ hình theo yêu cầu của bạn.</p>
+      <p>Trợ lý AI thông minh được phát triển bởi <b>Võ Minh Chiến & Gemini</b> — sẵn sàng giải bài tập qua ảnh, phân tích bóng đá và vẽ hình theo yêu cầu của bạn.</p>
     </section>
 
     <section class="chips" id="chips">
       <button class="chip" data-prompt="Hãy phân tích chiến thuật và phong độ của một đội bóng lớn hiện nay."><b>⚽ Bóng đá</b><span>Chiến thuật, cầu thủ, câu lạc bộ và giải đấu</span></button>
       <button class="chip" data-prompt="Tạo ảnh một chú voi con dễ thương đang ngủ dưới gốc cây lớn"><b>🎨 Tạo ảnh AI</b><span>Gõ "Tạo ảnh..." hoặc "Vẽ..." để RAINBOW vẽ ngay</span></button>
-      <button class="chip" data-prompt="Giải thích bức tranh chính trị và địa chính trị thế giới hiện nay một cách khách quan."><b>🌍 Chính trị & Lịch sử</b><span>Địa chính trị, ngoại giao và quan hệ quốc tế</span></button>
+      <button class="chip" id="chip-upload"><b>📷 Giải bài tập qua ảnh</b><span>Bấm chọn ảnh đề bài để RAINBOW giải chi tiết</span></button>
       <button class="chip" data-prompt="Ai đã tạo ra bạn vậy?"><b>✨ Giới thiệu</b><span>Tìm hiểu về Võ Minh Chiến & Gemini</span></button>
     </section>
 
     <section id="chat" aria-live="polite"></section>
     <div class="composer-wrap">
+      <div class="preview-bar" id="preview-bar">
+        <img id="preview-img" src="" alt="Ảnh đính kèm">
+        <span>Đã đính kèm ảnh · Nhập yêu cầu (vd: "Giải bài này") rồi gửi</span>
+        <button type="button" class="remove-img" id="remove-img">Xóa ảnh</button>
+      </div>
       <form class="composer" id="form">
-        <textarea id="prompt" rows="1" maxlength="8000" placeholder="Nhắn tin hoặc gõ 'Tạo ảnh...' cho RAINBOW..." aria-label="Tin nhắn"></textarea>
+        <input type="file" id="file-input" accept="image/*" hidden>
+        <button type="button" class="upload-btn" id="upload-btn" title="Tải ảnh lên để giải bài hoặc hỏi đáp">📷</button>
+        <textarea id="prompt" rows="1" maxlength="8000" placeholder="Nhắn tin, tải ảnh giải bài hoặc gõ 'Tạo ảnh...'..." aria-label="Tin nhắn"></textarea>
         <button class="send" id="send" aria-label="Gửi tin nhắn">➤</button>
       </form>
-      <div class="tools"><span>Enter để gửi · Gõ "Tạo ảnh + mô tả" để vẽ hình</span><button class="clear" id="clear">Xóa cuộc trò chuyện</button></div>
+      <div class="tools"><span>Bấm 📷 để gửi ảnh giải bài · Gõ "Tạo ảnh + mô tả" để vẽ hình</span><button class="clear" id="clear">Xóa cuộc trò chuyện</button></div>
     </div>
   </main>
   <footer>RAINBOW AI · Được tạo ra bởi Võ Minh Chiến & Gemini · Hãy kiểm chứng thông tin quan trọng.</footer>
 </div>
 <script>
-  const STORAGE_KEY = "rainbow_ai_history_v1";
+  const STORAGE_KEY = "rainbow_ai_history_v2";
   const chat = document.getElementById("chat");
   const form = document.getElementById("form");
   const promptBox = document.getElementById("prompt");
   const sendBtn = document.getElementById("send");
   const welcome = document.getElementById("welcome");
   const chips = document.getElementById("chips");
+  const fileInput = document.getElementById("file-input");
+  const uploadBtn = document.getElementById("upload-btn");
+  const previewBar = document.getElementById("preview-bar");
+  const previewImg = document.getElementById("preview-img");
+  const removeImgBtn = document.getElementById("remove-img");
+
   let messages = [];
+  let pendingImageData = "";
 
   function formatText(raw) {
     const escaped = raw
@@ -120,7 +142,40 @@
       .replace(/`([^`]+)`/g, "<code>$1</code>");
   }
 
-  function appendImage(bubble, imageUrl, altText) {
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1024;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function appendGeneratedImage(bubble, imageUrl, altText) {
     const box = document.createElement("div");
     box.className = "img-box";
     const img = document.createElement("img");
@@ -137,7 +192,7 @@
     bubble.append(document.createElement("br"), box);
   }
 
-  function addMessage(role, text, extraClass = "", withCopy = false, imageUrl = "") {
+  function addMessage(role, text, extraClass = "", withCopy = false, genImageUrl = "", userImageData = "") {
     const row = document.createElement("div");
     row.className = `msg ${role} ${extraClass}`;
     const avatar = document.createElement("div");
@@ -150,7 +205,16 @@
     const bubble = document.createElement("div");
     bubble.className = "bubble";
     bubble.innerHTML = formatText(text);
-    if (imageUrl) appendImage(bubble, imageUrl, text);
+
+    if (userImageData) {
+      const uImg = document.createElement("img");
+      uImg.className = "user-img";
+      uImg.src = userImageData;
+      uImg.alt = "Ảnh người dùng gửi";
+      bubble.append(uImg);
+    }
+
+    if (genImageUrl) appendGeneratedImage(bubble, genImageUrl, text);
     wrap.append(bubble);
 
     if (role === "assistant" && withCopy) {
@@ -187,7 +251,12 @@
 
   function saveHistory() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-30)));
+      const slim = messages.slice(-24).map((m) => ({
+        role: m.role,
+        content: m.content,
+        imageUrl: m.imageUrl || ""
+      }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
     } catch (_) {}
   }
 
@@ -205,19 +274,31 @@
     } catch (_) {}
   }
 
+  function clearPendingImage() {
+    pendingImageData = "";
+    fileInput.value = "";
+    previewImg.src = "";
+    previewBar.classList.remove("show");
+  }
+
   async function sendMessage(text) {
     const clean = text.trim();
-    if (!clean || sendBtn.disabled) return;
+    const attachedImg = pendingImageData;
+    if ((!clean && !attachedImg) || sendBtn.disabled) return;
+
+    const displayText = clean || "Hãy xem và giải nội dung trong hình ảnh này giúp mình.";
     welcome.hidden = true;
     chips.hidden = true;
-    addMessage("user", clean);
-    messages.push({ role: "user", content: clean });
+    addMessage("user", displayText, "", false, "", attachedImg);
+    messages.push({ role: "user", content: displayText, imageData: attachedImg || undefined });
     saveHistory();
+
     promptBox.value = "";
     promptBox.style.height = "40px";
+    clearPendingImage();
     sendBtn.disabled = true;
 
-    const { bubble, wrap } = addMessage("assistant", "RAINBOW đang xử lý...", "typing", false);
+    const { bubble, wrap } = addMessage("assistant", attachedImg ? "RAINBOW đang xem ảnh và giải bài..." : "RAINBOW đang xử lý...", "typing", false);
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
@@ -229,7 +310,7 @@
 
       bubble.parentElement.parentElement.classList.remove("typing");
       await typeEffect(bubble, data.reply);
-      if (data.imageUrl) appendImage(bubble, data.imageUrl, clean);
+      if (data.imageUrl) appendGeneratedImage(bubble, data.imageUrl, displayText);
 
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
@@ -242,6 +323,13 @@
       };
       wrap.append(copyBtn);
 
+      // Xóa dữ liệu base64 nặng khỏi lịch sử sau khi đã gửi xong để các câu sau chạy siêu nhẹ
+      const lastUserMsg = messages[messages.length - 1];
+      if (lastUserMsg && lastUserMsg.imageData) {
+        delete lastUserMsg.imageData;
+        lastUserMsg.content = `[Người dùng đã gửi 1 hình ảnh] ${lastUserMsg.content}`;
+      }
+
       messages.push({ role: "assistant", content: data.reply, imageUrl: data.imageUrl || "" });
       saveHistory();
     } catch (err) {
@@ -253,6 +341,23 @@
       promptBox.focus();
     }
   }
+
+  uploadBtn.addEventListener("click", () => fileInput.click());
+  document.getElementById("chip-upload").addEventListener("click", () => fileInput.click());
+  removeImgBtn.addEventListener("click", clearPendingImage);
+
+  fileInput.addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      pendingImageData = await compressImage(file);
+      previewImg.src = pendingImageData;
+      previewBar.classList.add("show");
+      promptBox.focus();
+    } catch (_) {
+      alert("Không đọc được ảnh này, bạn thử chọn ảnh khác nhé!");
+    }
+  });
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -268,12 +373,13 @@
     promptBox.style.height = "40px";
     promptBox.style.height = Math.min(promptBox.scrollHeight, 150) + "px";
   });
-  document.querySelectorAll(".chip").forEach((btn) =>
+  document.querySelectorAll(".chip[data-prompt]").forEach((btn) =>
     btn.addEventListener("click", () => sendMessage(btn.dataset.prompt))
   );
   document.getElementById("clear").addEventListener("click", () => {
     messages = [];
     localStorage.removeItem(STORAGE_KEY);
+    clearPendingImage();
     chat.replaceChildren();
     welcome.hidden = false;
     chips.hidden = false;
