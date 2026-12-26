@@ -10,7 +10,8 @@ TÍNH CÁCH & PHONG CÁCH GIAO TIẾP:
 - Khi người dùng yêu cầu (ví dụ: bảo bạn "cợt nhả lên", "nói chuyện hài hước", "trêu mình đi", "vui tính lên"): Chuyển sang giọng điệu vui vẻ, dí dỏm, cợt nhả và trêu đùa thân thiện theo yêu cầu của họ, nhưng vẫn giữ sự lịch sự và tôn trọng. Nếu người dùng bảo nghiêm túc lại thì lập tức quay về trạng thái nghiêm túc.
 - Luôn diễn đạt trọn vẹn ý, kết thúc câu rõ ràng và hoàn chỉnh.
 
-PHƯƠNG PHÁP TƯ DUY & GIẢI QUYẾT VẤN ĐỀ:
+PHƯƠNG PHÁP TƯ DUY, GIẢI BÀI TẬP & XEM ẢNH:
+- Khi người dùng gửi hình ảnh (bài tập toán, đề thi, trang sách, vật thể...): Hãy quan sát kỹ từng chi tiết trong ảnh, đọc chính xác đề bài và giải từng bước rõ ràng, dễ hiểu. Nếu ảnh bị mờ hoặc thiếu dữ liệu, hãy nói rõ phần nào chưa nhìn rõ.
 - Với câu hỏi đơn giản: Trả lời ngắn gọn, súc tích, đúng trọng tâm.
 - Với câu hỏi khó, bài toán, hoặc vấn đề phức tạp: Suy luận từng bước rõ ràng, phân tích đa chiều, đưa ra ví dụ minh họa dễ hiểu và trình bày bằng gạch đầu dòng mạch lạc.
 - Ghi nhớ tốt bối cảnh các câu hỏi trước đó trong cuộc trò chuyện để nối tiếp ý mạch lạc.
@@ -29,18 +30,17 @@ NGUYÊN TẮC:
 Kết thúc tự nhiên, không cần luôn lặp lại câu hỏi gợi ý cuối bài.
 `;
 
-const HOST = ["https://", "generativelanguage", ".", "googleapis", ".", "com"].join("");
-
 async function callGemini(apiKey, systemText, contents, maxTokens = 8192) {
   const modelsToTry = [
     process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
     "gemini-2.5-flash-lite",
     "gemini-3-flash-preview"
   ];
+  const host = ["https://", "generativelanguage", ".", "googleapis", ".", "com"].join("");
   let lastError = "Lỗi kết nối Gemini API";
 
   for (const model of modelsToTry) {
-    const endpoint = `${HOST}/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const endpoint = `${host}/v1beta/models/${model}:generateContent?key=${apiKey}`;
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -64,35 +64,6 @@ async function callGemini(apiKey, systemText, contents, maxTokens = 8192) {
   throw new Error(lastError);
 }
 
-async function generateGoogleImage(apiKey, promptText) {
-  const imageModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"];
-  for (const model of imageModels) {
-    try {
-      const endpoint = `${HOST}/v1beta/models/${model}:generateContent?key=${apiKey}`;
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: promptText }] }],
-          generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
-        })
-      });
-      if (!response.ok) continue;
-      const data = await response.json();
-      const parts = data?.candidates?.[0]?.content?.parts || [];
-      const imgPart = parts.find((p) => p.inlineData && p.inlineData.data);
-      if (imgPart) {
-        const mime = imgPart.inlineData.mimeType || "image/png";
-        return `data:${mime};base64,${imgPart.inlineData.data}`;
-      }
-    } catch (_) {}
-  }
-
-  const seed = Math.floor(Math.random() * 1000000);
-  const fallbackHost = ["https://", "image", ".", "pollinations", ".", "ai"].join("");
-  return `${fallbackHost}/prompt/${encodeURIComponent(promptText)}?width=768&height=768&seed=${seed}&nologo=true`;
-}
-
 export default async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
 
@@ -113,20 +84,40 @@ export default async function handler(req, res) {
     const body = req.body || {};
     const messages = Array.isArray(body.messages) ? body.messages : [];
     const safeMessages = messages
-      .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+      .filter((m) => m && (m.role === "user" || m.role === "assistant") && (typeof m.content === "string" || m.imageData))
       .slice(-20)
-      .map((m) => ({
-        role: m.role === "assistant" ? "model" : "user",
-        parts: [{ text: m.content.slice(0, 12000) }]
-      }));
+      .map((m) => {
+        const parts = [];
+        if (typeof m.content === "string" && m.content.trim()) {
+          parts.push({ text: m.content.slice(0, 12000) });
+        }
+        if (m.role === "user" && typeof m.imageData === "string" && m.imageData.startsWith("data:image/")) {
+          const match = m.imageData.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+          if (match) {
+            parts.push({
+              inlineData: {
+                mimeType: match[1],
+                data: match[2]
+              }
+            });
+          }
+        }
+        return {
+          role: m.role === "assistant" ? "model" : "user",
+          parts
+        };
+      })
+      .filter((m) => m.parts.length > 0);
 
     if (!safeMessages.length || safeMessages[safeMessages.length - 1].role !== "user") {
-      res.status(400).json({ error: "Hãy nhập câu hỏi trước nhé." });
+      res.status(400).json({ error: "Hãy nhập câu hỏi hoặc chọn ảnh trước nhé." });
       return;
     }
 
-    const lastText = safeMessages[safeMessages.length - 1].parts[0].text.trim();
-    const isImageReq = /(^\/anh|^\/image|tạo ảnh|vẽ|tạo hình|làm ảnh|cho ảnh|xin ảnh|tạo bức ảnh|vẽ bức tranh|generate image|draw)/i.test(lastText);
+    const lastMsg = safeMessages[safeMessages.length - 1];
+    const hasUploadedImage = lastMsg.parts.some((p) => p.inlineData);
+    const lastText = (lastMsg.parts.find((p) => p.text)?.text || "").trim();
+    const isImageReq = !hasUploadedImage && /(^\/anh|^\/image|tạo ảnh|vẽ|tạo hình|làm ảnh|cho ảnh|xin ảnh|tạo bức ảnh|vẽ bức tranh|generate image|draw)/i.test(lastText);
 
     if (isImageReq) {
       const cleanPrompt = lastText
@@ -145,7 +136,9 @@ export default async function handler(req, res) {
         if (translated.trim()) englishPrompt = translated.trim();
       } catch (_) {}
 
-      const imageUrl = await generateGoogleImage(apiKey, englishPrompt);
+      const seed = Math.floor(Math.random() * 1000000);
+      const imgHost = ["https://", "image", ".", "pollinations", ".", "ai"].join("");
+      const imageUrl = `${imgHost}/prompt/${encodeURIComponent(englishPrompt)}?width=768&height=768&seed=${seed}&nologo=true`;
 
       res.status(200).json({
         reply: `Đã vẽ xong hình ảnh theo yêu cầu: "${cleanPrompt}"`,
