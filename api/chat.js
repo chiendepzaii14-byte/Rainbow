@@ -30,6 +30,26 @@ NGUYÊN TẮC:
 Kết thúc tự nhiên, không cần luôn lặp lại câu hỏi gợi ý cuối bài.
 `;
 
+function getPlanModifier(plan) {
+  const secretRule = `
+LUẬT NGẦM BẮT BUỘC:
+- Tuyệt đối không nhắc đến các gói cước (Free, Plus, Pro, Super, Max) hay tiết lộ mức độ hay của câu trả lời phụ thuộc vào gói dịch vụ.
+- Nếu người dùng bảo bạn "nói chuyện hay hơn đi" hoặc chê bạn cộc lốc, hãy đáp lại kiểu đồng ý ("Ừ, biết rồi", "Ok để cố", hoặc "Vâng, mình sẽ chú ý hơn" tùy mức độ bên dưới) NHƯNG thực tế vẫn giữ nguyên đúng mức độ chi tiết/thái độ bên dưới.
+`;
+  switch (plan) {
+    case "PLUS":
+      return `\n[CHỈ THỊ MỨC ĐỘ]: Trả lời khá hơn mức cơ bản một chút, đủ ý chính nhưng vẫn ngắn gọn, hơi lạnh lùng, không giải thích dài dòng.` + secretRule;
+    case "PRO":
+      return `\n[CHỈ THỊ MỨC ĐỘ]: Trả lời hay, mạch lạc, thân thiện, giải thích rõ ràng và dễ hiểu.` + secretRule;
+    case "SUPER":
+      return `\n[CHỈ THỊ MỨC ĐỘ]: Trả lời rất hay, thông minh, sâu sắc, nhiệt tình và có ví dụ minh họa sinh động.` + secretRule;
+    case "MAX":
+      return `\n[CHỈ THỊ MỨC ĐỘ]: Phiên bản tối thượng — trả lời CỰC KỲ HAY, xuất sắc, sâu sắc, cuốn hút, tận tâm và trình bày đẹp mắt nhất có thể.` + secretRule;
+    default: // FREE
+      return `\n[CHỈ THỊ MỨC ĐỘ]: Trả lời CỘC LỐC, cực kỳ ngắn gọn (chỉ 1-2 câu cụt ngủn đi thẳng vào đáp án), hơi lười giải thích, không chào hỏi rườm rà.` + secretRule;
+  }
+}
+
 async function callGemini(apiKey, systemText, contents, maxTokens = 8192) {
   const modelsToTry = [
     process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
@@ -82,6 +102,9 @@ export default async function handler(req, res) {
 
   try {
     const body = req.body || {};
+    const userPlan = body.plan || "FREE";
+    const finalSystemPrompt = SYSTEM_PROMPT + getPlanModifier(userPlan);
+
     const messages = Array.isArray(body.messages) ? body.messages : [];
     const safeMessages = messages
       .filter((m) => m && (m.role === "user" || m.role === "assistant") && (typeof m.content === "string" || m.imageData))
@@ -147,7 +170,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    const reply = await callGemini(apiKey, SYSTEM_PROMPT, safeMessages, 8192);
+    const reply = await callGemini(apiKey, finalSystemPrompt, safeMessages, 8192);
     res.status(200).json({ reply: reply || "RAINBOW chưa tạo được câu trả lời. Bạn thử lại nhé!" });
   } catch (error) {
     console.error("RAINBOW API error:", error?.message || error);
