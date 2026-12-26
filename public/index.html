@@ -104,7 +104,12 @@
       background: #131726; border: 1px solid var(--border-glass); border-radius: 20px;
       padding: 24px; max-width: 900px; width: 100%; max-height: 90vh; overflow-y: auto;
     }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+
+    /* Tabs Đăng nhập / Đăng ký */
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .auth-tab { flex: 1; padding: 10px; background: rgba(255,255,255,0.06); border-radius: 10px; text-align: center; cursor: pointer; font-weight: 600; }
+    .auth-tab.active { background: var(--rainbow); color: #000; font-weight: 800; }
 
     /* Pricing & Viettel Card Form */
     .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 16px; }
@@ -128,7 +133,7 @@
     }
     .form-input {
       width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border-glass);
-      background: rgba(0,0,0,0.4); color: #fff; margin: 8px 0 14px; font-size: 1rem;
+      background: rgba(0,0,0,0.4); color: #fff; margin: 6px 0 14px; font-size: 1rem;
     }
 
     /* Admin Order Item */
@@ -148,7 +153,7 @@
       <span id="userEmailDisplay" style="font-size: 0.9rem; color: #ccc;">Khách</span>
       <span id="planBadge" class="badge">FREE</span>
       <button class="btn-upgrade" onclick="openPricing()">Nâng cấp</button>
-      <button class="btn-glass" id="authBtn" onclick="openLogin()">Đăng nhập</button>
+      <button class="btn-glass" id="authBtn" onclick="handleAuthButton()">Đăng nhập</button>
     </div>
   </header>
 
@@ -173,16 +178,26 @@
     </div>
   </div>
 
-  <!-- Modal Đăng nhập -->
+  <!-- Modal Đăng nhập / Đăng ký có Mật khẩu -->
   <div class="modal-overlay" id="loginModal">
-    <div class="modal" style="max-width: 400px;">
+    <div class="modal" style="max-width: 420px;">
       <div class="modal-header">
-        <h3>Đăng nhập Rainbow AI</h3>
+        <h3 id="authModalTitle">Đăng nhập Rainbow AI</h3>
         <button class="btn-glass" onclick="closeModals()">✕</button>
       </div>
-      <p style="font-size: 0.9rem; color: #aaa;">Nhập email của bạn để đồng bộ gói thành viên:</p>
-      <input type="email" id="emailInput" class="form-input" placeholder="Ví dụ: chiendepzaii14@gmail.com">
-      <button class="btn-upgrade" style="width: 100%; padding: 12px;" onclick="loginUser()">Tiếp tục</button>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">Đăng nhập</div>
+        <div class="auth-tab" id="tabRegister" onclick="switchAuthMode('register')">Đăng ký mới</div>
+      </div>
+
+      <label style="font-size: 0.85rem; color: #aaa;">Email:</label>
+      <input type="email" id="emailInput" class="form-input" placeholder="Nhập email của bạn...">
+
+      <label style="font-size: 0.85rem; color: #aaa;">Mật khẩu:</label>
+      <input type="password" id="passInput" class="form-input" placeholder="Nhập mật khẩu..." onkeypress="if(event.key==='Enter') submitAuth()">
+
+      <button class="btn-upgrade" id="authSubmitBtn" style="width: 100%; padding: 12px;" onclick="submitAuth()">Đăng nhập</button>
     </div>
   </div>
 
@@ -198,7 +213,7 @@
       <div class="card-form" id="viettelForm">
         <h4 id="payTitle" style="color: #f9cb28; margin-bottom: 6px;">Thanh toán bằng thẻ cào Viettel</h4>
         <p style="font-size: 0.85rem; color: #ccc; margin-bottom: 12px;">
-          ⚠️ Vui lòng nhập đúng <b>Số Seri</b> và <b>Mã thẻ Viettel</b> đúng mệnh giá gói. Sau khi gửi, hệ thống sẽ chuyển sang trạng thái <b>Chờ Admin duyệt</b> (mở khóa ngay sau khi kiểm tra thẻ).
+          ⚠️ Nhập đúng <b>Số Seri</b> và <b>Mã thẻ Viettel</b> đúng mệnh giá gói. Sau khi gửi, hệ thống chuyển sang trạng thái <b>Chờ Admin duyệt</b>.
         </p>
         <label style="font-size: 0.85rem; color: #aaa;">Nhà mạng:</label>
         <input type="text" class="form-input" value="VIETTEL" disabled style="opacity: 0.7;">
@@ -231,7 +246,10 @@
   <script>
     // ================= CẤU HÌNH HỆ THỐNG =================
     const GEMINI_API_KEY = "DIEN_API_KEY_CUA_BAN_VAO_DAY"; // Dán API Key Gemini của bạn vào đây
-    const OWNER_EMAIL = "chiendepzaii14@gmail.com";        // Chủ tịch MAX VIP + Quyền Admin duyệt đơn
+    
+    // Tài khoản Chủ tịch (MAX VIP trọn đời + Quyền Admin duyệt đơn)
+    const OWNER_EMAIL = "chiendepzaii14@gmail.com";
+    const OWNER_PASS  = "chien1234"; // Đổi mật khẩu bảo vệ tài khoản Admin của bạn tại đây!
 
     const PLANS = [
       { id: "PLUS",  name: "Plus",  price: 20000,  desc: ["Chat không giới hạn", "Gửi & tạo ảnh không giới hạn", "Tốc độ phản hồi tiêu chuẩn"] },
@@ -242,9 +260,21 @@
     // ====================================================
 
     let currentUser = localStorage.getItem("rainbow_user") || "";
+    let authMode = "login";
     let selectedPlanToBuy = null;
     let pendingImageBase64 = null;
     let pendingImageMime = null;
+
+    // Khởi tạo tài khoản Chủ tịch vào danh sách user nếu chưa có
+    function getUsersDB() {
+      const users = JSON.parse(localStorage.getItem("rainbow_users_db") || "{}");
+      users[OWNER_EMAIL.toLowerCase()] = { password: OWNER_PASS, plan: "MAX" };
+      return users;
+    }
+
+    function saveUsersDB(users) {
+      localStorage.setItem("rainbow_users_db", JSON.stringify(users));
+    }
 
     // Dán ảnh trực tiếp bằng Ctrl + V
     window.addEventListener("paste", function(e) {
@@ -292,9 +322,10 @@
     }
 
     function getUserPlan() {
-      if (currentUser.toLowerCase() === OWNER_EMAIL.toLowerCase()) return "MAX";
       if (!currentUser) return "FREE";
-      return localStorage.getItem("rainbow_plan_" + currentUser) || "FREE";
+      if (currentUser.toLowerCase() === OWNER_EMAIL.toLowerCase()) return "MAX";
+      const users = getUsersDB();
+      return users[currentUser.toLowerCase()]?.plan || "FREE";
     }
 
     function hasPendingOrder() {
@@ -320,10 +351,9 @@
       const quotaText = document.getElementById("quotaText");
       const adminBtn = document.getElementById("adminBtn");
 
-      emailDisplay.textContent = currentUser || "Khách";
-      authBtn.textContent = currentUser ? "Đổi TK" : "Đăng nhập";
+      emailDisplay.textContent = currentUser || "Khách (Chưa đăng nhập)";
+      authBtn.textContent = currentUser ? "Đăng xuất" : "Đăng nhập";
 
-      // Hiện nút Admin nếu là chiendepzaii14@gmail.com
       if (currentUser.toLowerCase() === OWNER_EMAIL.toLowerCase()) {
         adminBtn.style.display = "inline-block";
         const pendingOrders = getOrders().filter(o => o.status === "PENDING").length;
@@ -343,27 +373,80 @@
       if (plan === "FREE") {
         const left = Math.max(0, 5 - getImagesUsedToday());
         quotaText.textContent = isPending
-          ? `⏳ Thẻ Viettel của bạn đang chờ Admin duyệt (Tạm thời còn ${left}/5 lượt ảnh Free hôm nay)`
+          ? `⏳ Thẻ Viettel đang chờ Admin duyệt (Tạm thời còn ${left}/5 lượt ảnh Free hôm nay)`
           : `Gói Free: Còn ${left}/5 lượt gửi & tạo ảnh hôm nay (Nâng cấp để mở không giới hạn)`;
       } else {
         quotaText.textContent = `Gói ${plan}: Đặc quyền Chat & Gửi/Tạo ảnh KHÔNG GIỚI HẠN ✨`;
       }
     }
 
-    function openLogin() { document.getElementById("loginModal").classList.add("active"); }
+    function handleAuthButton() {
+      if (currentUser) {
+        if (confirm("Bạn muốn đăng xuất tài khoản " + currentUser + "?")) {
+          currentUser = "";
+          localStorage.removeItem("rainbow_user");
+          updateUI();
+        }
+      } else {
+        openLogin();
+      }
+    }
+
+    function openLogin() {
+      switchAuthMode("login");
+      document.getElementById("emailInput").value = "";
+      document.getElementById("passInput").value = "";
+      document.getElementById("loginModal").classList.add("active");
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("tabLogin").className = "auth-tab " + (mode === "login" ? "active" : "");
+      document.getElementById("tabRegister").className = "auth-tab " + (mode === "register" ? "active" : "");
+      document.getElementById("authModalTitle").textContent = mode === "login" ? "Đăng nhập Rainbow AI" : "Đăng ký tài khoản mới";
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Đăng nhập" : "Tạo tài khoản";
+    }
+
     function closeModals() {
       document.querySelectorAll(".modal-overlay").forEach(m => m.classList.remove("active"));
     }
 
-    function loginUser() {
-      const email = document.getElementById("emailInput").value.trim();
+    function submitAuth() {
+      const email = document.getElementById("emailInput").value.trim().toLowerCase();
+      const pass = document.getElementById("passInput").value.trim();
+
       if (!email || !email.includes("@")) return alert("Vui lòng nhập email hợp lệ!");
-      currentUser = email;
-      localStorage.setItem("rainbow_user", email);
-      closeModals();
-      updateUI();
-      if (email.toLowerCase() === OWNER_EMAIL.toLowerCase()) {
-        addMessage("ai", `Chào Chủ tịch <b>${email}</b>! Gói <b>MAX VIP Vĩnh Viễn</b> và bảng <b>Quản lý duyệt thẻ</b> đã sẵn sàng 👑`);
+      if (pass.length < 4) return alert("Mật khẩu phải có ít nhất 4 ký tự!");
+
+      const users = getUsersDB();
+
+      if (authMode === "register") {
+        if (email === OWNER_EMAIL.toLowerCase() || users[email]) {
+          return alert("Email này đã được đăng ký rồi! Hãy chuyển sang tab Đăng nhập.");
+        }
+        users[email] = { password: pass, plan: "FREE" };
+        saveUsersDB(users);
+        currentUser = email;
+        localStorage.setItem("rainbow_user", email);
+        closeModals();
+        updateUI();
+        alert("Đăng ký thành công! Chào mừng bạn đến với Rainbow AI.");
+      } else {
+        // Chế độ Đăng nhập
+        if (!users[email]) {
+          return alert("Tài khoản chưa tồn tại! Vui lòng bấm sang tab 'Đăng ký mới' để tạo tài khoản.");
+        }
+        if (users[email].password !== pass) {
+          return alert("❌ Sai mật khẩu! Vui lòng kiểm tra lại.");
+        }
+        currentUser = email;
+        localStorage.setItem("rainbow_user", email);
+        closeModals();
+        updateUI();
+
+        if (email === OWNER_EMAIL.toLowerCase()) {
+          addMessage("ai", `Chào Chủ tịch <b>${email}</b>! Xác thực mật khẩu thành công — Gói <b>MAX VIP Vĩnh Viễn</b> và bảng <b>Quản lý duyệt thẻ</b> đã mở khóa 👑`);
+        }
       }
     }
 
@@ -390,7 +473,7 @@
     function selectPlan(planId) {
       if (!currentUser) {
         closeModals();
-        alert("Bạn cần đăng nhập Email trước khi mua gói nhé!");
+        alert("Bạn cần đăng nhập tài khoản trước khi mua gói nhé!");
         return openLogin();
       }
       selectedPlanToBuy = PLANS.find(p => p.id === planId);
@@ -457,7 +540,11 @@
       const order = orders.find(o => o.id === orderId);
       if (order) {
         order.status = "APPROVED";
-        localStorage.setItem("rainbow_plan_" + order.email, order.planId);
+        const users = getUsersDB();
+        if (users[order.email.toLowerCase()]) {
+          users[order.email.toLowerCase()].plan = order.planId;
+          saveUsersDB(users);
+        }
         saveOrders(orders);
         openAdmin();
         updateUI();
