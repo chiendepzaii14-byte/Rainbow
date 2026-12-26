@@ -58,7 +58,7 @@
       font-size: 1.3rem; font-weight: 800;
       background: var(--rainbow); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .user-area { display: flex; align-items: center; gap: 8px; }
+    .user-area { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge {
       padding: 4px 12px; border-radius: 20px; font-size: 0.76rem; font-weight: 700;
       background: rgba(255,255,255,0.1); border: 1px solid var(--border-glass);
@@ -151,10 +151,24 @@
       margin-top: 20px; padding: 20px; background: rgba(255,255,255,0.04);
       border: 1px solid var(--border-glass); border-radius: 16px; display: none;
     }
-    .form-input {
+    .form-input, .form-select {
       width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border-glass);
-      background: rgba(0,0,0,0.4); color: #fff; margin: 6px 0 14px; font-size: 1rem;
+      background: rgba(0,0,0,0.45); color: #fff; margin: 6px 0 14px; font-size: 1rem;
     }
+    .card-error {
+      color: #ff5e5e; font-size: 0.86rem; margin-bottom: 12px; display: none;
+      background: rgba(255, 77, 77, 0.12); padding: 10px; border-radius: 8px; border: 1px solid rgba(255, 77, 77, 0.3);
+    }
+
+    /* Admin Grant VIP Box */
+    .grant-box {
+      background: rgba(249, 203, 40, 0.08); border: 1px solid rgba(249, 203, 40, 0.3);
+      border-radius: 14px; padding: 16px; margin-bottom: 20px;
+    }
+    .grant-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .grant-row input { flex: 2; min-width: 180px; margin: 0; }
+    .grant-row select { flex: 1; min-width: 120px; margin: 0; }
+
     .order-item {
       background: rgba(255,255,255,0.05); border: 1px solid var(--border-glass);
       border-radius: 12px; padding: 14px; margin-bottom: 12px;
@@ -183,7 +197,7 @@
     <header>
       <div class="logo">RAINBOW 🌈</div>
       <div class="user-area">
-        <button class="btn-admin" id="adminBtn" style="display:none;" onclick="openAdmin()">👑 Duyệt thẻ (<span id="pendingCount">0</span>)</button>
+        <button class="btn-admin" id="adminBtn" style="display:none;" onclick="openAdmin()">👑 Admin (<span id="pendingCount">0</span>)</button>
         <span id="userEmailDisplay" style="font-size: 0.88rem; color: #ccc;">Khách</span>
         <span id="planBadge" class="badge">FREE</span>
         <button class="btn-upgrade" onclick="openPricing()">Nâng cấp</button>
@@ -246,16 +260,19 @@
       <div class="card-form" id="viettelForm">
         <h4 id="payTitle" style="color: #f9cb28; margin-bottom: 6px;">Thanh toán bằng thẻ cào Viettel</h4>
         <p style="font-size: 0.85rem; color: #ccc; margin-bottom: 12px;">
-          ⚠️ Nhập đúng <b>Số Seri</b> và <b>Mã thẻ Viettel</b> đúng mệnh giá gói. Sau khi gửi, hệ thống chuyển sang trạng thái <b>Chờ Admin duyệt</b>.
+          ⚠️ Chỉ chấp nhận <b>thẻ Viettel thật</b> (Seri 11–14 số, Mã thẻ 13–15 số). Hệ thống sẽ từ chối ngay nếu nhập sai định dạng.
         </p>
+
+        <div class="card-error" id="cardErrorBox"></div>
+
         <label style="font-size: 0.85rem; color: #aaa;">Nhà mạng:</label>
         <input type="text" class="form-input" value="VIETTEL" disabled style="opacity: 0.7;">
 
-        <label style="font-size: 0.85rem; color: #aaa;">Số Seri thẻ Viettel:</label>
-        <input type="text" id="cardSerial" class="form-input" placeholder="Nhập dãy số Seri in trên thẻ...">
+        <label style="font-size: 0.85rem; color: #aaa;">Số Seri thẻ Viettel (11 - 14 chữ số):</label>
+        <input type="text" id="cardSerial" class="form-input" maxlength="14" placeholder="Ví dụ: 10008492019283">
 
-        <label style="font-size: 0.85rem; color: #aaa;">Mã số thẻ cào (PIN):</label>
-        <input type="text" id="cardPin" class="form-input" placeholder="Nhập mã thẻ sau lớp tráng bạc...">
+        <label style="font-size: 0.85rem; color: #aaa;">Mã số thẻ cào PIN (13 - 15 chữ số):</label>
+        <input type="text" id="cardPin" class="form-input" maxlength="15" placeholder="Ví dụ: 849201948291042">
 
         <div style="display: flex; gap: 10px;">
           <button class="btn-upgrade" style="flex: 1; padding: 12px;" onclick="submitViettelCard()">Gửi thẻ & Chờ Admin duyệt</button>
@@ -265,25 +282,37 @@
     </div>
   </div>
 
-  <!-- Modal Admin Duyệt Thẻ -->
+  <!-- Modal Admin Duyệt Thẻ & Bổ nhiệm VIP -->
   <div class="modal-overlay" id="adminModal">
-    <div class="modal" style="max-width: 700px;">
+    <div class="modal" style="max-width: 740px;">
       <div class="modal-header">
-        <h3>👑 Bảng Duyệt Thẻ Viettel (Admin)</h3>
+        <h3>👑 Bảng Quản Trị Admin</h3>
         <button class="btn-glass" onclick="closeModals()">✕</button>
       </div>
+
+      <!-- Khu vực bổ nhiệm gói VIP cho bạn bè -->
+      <div class="grant-box">
+        <h4 style="color: #f9cb28; margin-bottom: 4px;">🎁 Bổ nhiệm / Tặng gói VIP cho bạn bè</h4>
+        <p style="font-size: 0.82rem; color: #ccc;">Nhập email tài khoản bạn bè đã đăng ký để cấp quyền VIP ngay lập tức (miễn phí):</p>
+        <div class="grant-row">
+          <input type="email" id="grantEmailInput" class="form-input" placeholder="Nhập email bạn bè...">
+          <select id="grantPlanSelect" class="form-select">
+            <option value="PLUS">Gói PLUS</option>
+            <option value="PRO">Gói PRO</option>
+            <option value="SUPER">Gói SUPER</option>
+            <option value="MAX" selected>Gói MAX</option>
+            <option value="FREE">Hạ về FREE</option>
+          </select>
+          <button class="btn-upgrade" style="padding: 12px 18px;" onclick="grantVipToFriend()">Bổ nhiệm ngay</button>
+        </div>
+      </div>
+
+      <h4 style="margin-bottom: 12px; color: #ddd;">📋 Danh sách đơn nạp thẻ Viettel:</h4>
       <div id="ordersList"></div>
     </div>
   </div>
 
   <script>
-    // Chặn phím tắt soi code F12 / Ctrl+Shift+I / Ctrl+U
-    document.addEventListener("keydown", function(e) {
-      if (e.key === "F12" || (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "J" || e.key === "C")) || (e.ctrlKey && e.key === "u")) {
-        e.preventDefault();
-      }
-    });
-
     // ================= CẤU HÌNH HỆ THỐNG =================
     const OWNER_EMAIL = "lethihoaa1169@gmail.com";
     const OWNER_PASS  = "hoa1234";
@@ -322,7 +351,7 @@
       localStorage.setItem("rainbow_users_db", JSON.stringify(users));
     }
 
-    // Dán ảnh Ctrl + V trên máy tính
+    // Dán ảnh Ctrl + V
     window.addEventListener("paste", function(e) {
       const items = (e.clipboardData || e.originalEvent.clipboardData).items;
       for (let item of items) {
@@ -551,6 +580,7 @@
         localStorage.setItem("rainbow_user", email);
         closeModals();
         updateUI();
+        renderCurrentChat();
       }
     }
 
@@ -584,17 +614,43 @@
       document.getElementById("payTitle").textContent = `Mua gói ${selectedPlanToBuy.name} - Thẻ Viettel ${selectedPlanToBuy.price.toLocaleString('vi-VN')}đ`;
       document.getElementById("cardSerial").value = "";
       document.getElementById("cardPin").value = "";
+      document.getElementById("cardErrorBox").style.display = "none";
       document.getElementById("viettelForm").style.display = "block";
     }
 
+    function showCardError(msg) {
+      const errBox = document.getElementById("cardErrorBox");
+      errBox.textContent = "❌ Từ chối thẻ: " + msg;
+      errBox.style.display = "block";
+    }
+
     function submitViettelCard() {
-      const serial = document.getElementById("cardSerial").value.trim();
-      const pin = document.getElementById("cardPin").value.trim();
-      if (serial.length < 8 || pin.length < 10) {
-        return alert("Vui lòng nhập đầy đủ và chính xác Số Seri và Mã thẻ Viettel!");
+      // Tự động xóa dấu cách hoặc dấu gạch ngang nếu người dùng nhập dính
+      const serial = document.getElementById("cardSerial").value.replace(/[\s-]/g, "");
+      const pin = document.getElementById("cardPin").value.replace(/[\s-]/g, "");
+
+      // Kiểm tra chặt chẽ định dạng thẻ cào Viettel thật
+      if (!/^\d{11,14}$/.test(serial)) {
+        return showCardError("Số Seri Viettel không hợp lệ! Phải gồm đúng 11 đến 14 chữ số (không chứa chữ cái).");
+      }
+      if (!/^\d{13,15}$/.test(pin)) {
+        return showCardError("Mã thẻ cào (PIN) Viettel không hợp lệ! Phải gồm đúng 13 đến 15 chữ số.");
+      }
+      if (/^(\d)\1+$/.test(serial) || /^(\d)\1+$/.test(pin)) {
+        return showCardError("Thẻ giả mạo (dãy số lặp lại giống nhau). Hệ thống không đồng ý!");
+      }
+      if (serial === pin) {
+        return showCardError("Số Seri và Mã thẻ không được trùng nhau!");
       }
 
+      // Kiểm tra xem mã thẻ này đã từng gửi lên chưa
       const orders = getOrders();
+      if (orders.some(o => o.pin === pin)) {
+        return showCardError("Mã thẻ này đã được sử dụng hoặc đang chờ duyệt trên hệ thống!");
+      }
+
+      document.getElementById("cardErrorBox").style.display = "none";
+
       orders.unshift({
         id: Date.now(),
         email: currentUser,
@@ -607,8 +663,36 @@
         time: new Date().toLocaleString("vi-VN")
       });
       saveOrders(orders);
-      alert("Đã gửi thẻ thành công! Vui lòng chờ Admin kiểm tra và duyệt gói.");
+      alert("Đã gửi thẻ hợp lệ! Vui lòng chờ Admin kiểm tra và duyệt gói cho bạn.");
       closeModals();
+      updateUI();
+    }
+
+    // Chức năng Admin bổ nhiệm gói VIP trực tiếp cho bạn bè
+    function grantVipToFriend() {
+      const targetEmail = document.getElementById("grantEmailInput").value.trim().toLowerCase();
+      const targetPlan = document.getElementById("grantPlanSelect").value;
+
+      if (!targetEmail || !targetEmail.includes("@")) {
+        return alert("Vui lòng nhập email hợp lệ của bạn bè!");
+      }
+      if (isOwner(targetEmail)) {
+        return alert("Tài khoản Admin mặc định luôn ở gói MAX rồi!");
+      }
+
+      const users = getUsersDB();
+      if (!users[targetEmail]) {
+        // Nếu bạn bè chưa đăng ký thì tự tạo sẵn tài khoản với mật khẩu mặc định 123456
+        users[targetEmail] = { password: "123456", plan: targetPlan };
+        saveUsersDB(users);
+        alert(`✅ Đã tạo sẵn tài khoản ${targetEmail} (Mật khẩu: 123456) và bổ nhiệm gói ${targetPlan}!`);
+      } else {
+        users[targetEmail].plan = targetPlan;
+        saveUsersDB(users);
+        alert(`✅ Đã bổ nhiệm thành công gói ${targetPlan} cho tài khoản ${targetEmail}!`);
+      }
+
+      document.getElementById("grantEmailInput").value = "";
       updateUI();
     }
 
