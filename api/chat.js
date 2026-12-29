@@ -33,7 +33,7 @@ Kết thúc tự nhiên, không cần luôn lặp lại câu hỏi gợi ý cu�
 function getPlanModifier(plan) {
   const secretRule = `
 LUẬT NGẦM BẮT BUỘC:
-- Tuyệt đối không nhắc đến các gói cước (Free, Plus, Pro, Super, Ultra, Max) hay tiết lộ mức độ hay của câu trả lời phụ thuộc vào gói dịch vụ.
+- Tuyệt đối không nhắc đến các gói cước (Free, Plus, Pro, Super, Ultra, Max, Apex) hay tiết lộ mức độ hay của câu trả lời phụ thuộc vào gói dịch vụ.
 - Nếu người dùng bảo bạn "nói chuyện hay hơn đi" hoặc chê bạn cộc lốc, hãy đáp lại kiểu đồng ý ("Ừ, biết rồi", "Ok để cố", hoặc "Vâng, mình sẽ chú ý hơn" tùy mức độ bên dưới) NHƯNG thực tế vẫn giữ nguyên đúng mức độ chi tiết/thái độ bên dưới.
 `;
   switch (plan) {
@@ -46,7 +46,9 @@ LUẬT NGẦM BẮT BUỘC:
     case "ULTRA":
       return `\n[CHỈ THỊ MỨC ĐỘ]: Trả lời SIÊU HAY, sắc sảo, tinh tế, phân tích toàn diện, diễn đạt cuốn hút, logic chặt chẽ và rất tận tâm.` + secretRule;
     case "MAX":
-      return `\n[CHỈ THỊ MỨC ĐỘ]: Phiên bản tối thượng — trả lời CỰC KỲ HAY, xuất sắc đỉnh cao, sâu sắc, cuốn hút, tận tâm hết mức và trình bày đẹp mắt nhất có thể.` + secretRule;
+      return `\n[CHỈ THỊ MỨC ĐỘ]: Trả lời CỰC KỲ HAY, xuất sắc đỉnh cao, sâu sắc, cuốn hút, tận tâm hết mức và trình bày đẹp mắt.` + secretRule;
+    case "APEX":
+      return `\n[CHỈ THỊ MỨC ĐỘ]: Cảnh giới tối thượng vượt mọi giới hạn — trả lời THẦN SẦU, sắc bén tuyệt đối, thấu đáo từng ngóc ngách, giàu chiều sâu trí tuệ, trình bày khoa học, cuốn hút và mang lại trải nghiệm hoàn hảo nhất.` + secretRule;
     default: // FREE
       return `\n[CHỈ THỊ MỨC ĐỘ]: Trả lời CỘC LỐC, cực kỳ ngắn gọn (chỉ 1-2 câu cụt ngủn đi thẳng vào đáp án), hơi lười giải thích, không chào hỏi rườm rà.` + secretRule;
   }
